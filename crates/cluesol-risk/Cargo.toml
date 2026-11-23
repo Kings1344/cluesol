@@ -1,0 +1,13 @@
+[package]
+name = "cluesol-risk"
+version = "0.1.0"
+edition = "2021"
+description = "Deterministic, dependency-free risk engine shared by the Cluesol Anchor program and its test vectors."
+license = "Apache-2.0"
+
+[lib]
+name = "cluesol_risk"
+path = "src/lib.rs"
+
+[dependencies]
+# Intentionally empty: this crate must compile for SBF and native without any deps.
