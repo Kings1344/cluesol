@@ -5,8 +5,8 @@
  * Covers every rule at the program boundary, malicious/invalid transactions,
  * the full hackathon demo scenario, and vault accounting invariants.
  */
-import * as anchor from "@coral-xyz/anchor";
-import { AnchorProvider, BN, Program, Wallet } from "@coral-xyz/anchor";
+import { setProvider, workspace } from "@cluesol/sdk";
+import { AnchorProvider, BN, Program, Wallet } from "@cluesol/sdk";
 import { Keypair, LAMPORTS_PER_SOL, PublicKey, SystemProgram } from "@solana/web3.js";
 import { createMint, getAccount, getOrCreateAssociatedTokenAccount, mintTo, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { expect } from "chai";
@@ -24,8 +24,8 @@ import { CluesolClient, CluesolTxError, configPda, encodeSymbol, marketPda, vaul
 import type { Cluesol } from "../target/types/cluesol";
 
 const provider = AnchorProvider.env();
-anchor.setProvider(provider);
-const program = anchor.workspace.Cluesol as Program<Cluesol>;
+setProvider(provider);
+const program = workspace.Cluesol as Program<Cluesol>;
 const conn = provider.connection;
 const admin = (provider.wallet as Wallet).payer;
 

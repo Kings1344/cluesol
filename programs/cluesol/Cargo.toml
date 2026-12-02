@@ -3,6 +3,7 @@ name = "cluesol"
 version = "0.1.0"
 description = "Cluesol: risk-first perpetuals. Your trading rules, enforced onchain."
 edition = "2021"
+rust-version = "1.79"
 license = "Apache-2.0"
 
 [lib]
@@ -19,5 +20,5 @@ idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
 
 [dependencies]
 anchor-lang = { version = "0.31.1", features = ["init-if-needed"] }
-anchor-spl = { version = "0.31.1", default-features = false, features = ["token", "token_2022", "associated_token", "idl-build"] }
+anchor-spl = { version = "0.31.1", default-features = false, features = ["token", "token_2022", "associated_token"] }
 cluesol-risk = { path = "../../crates/cluesol-risk" }

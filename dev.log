@@ -1,0 +1,14 @@
+
+> cluesol@ dev /home/kala/cluesol
+> pnpm --filter @cluesol/app dev
+
+
+> @cluesol/app@0.1.0 dev /home/kala/cluesol/app
+> next dev -p 3000
+
+   ▲ Next.js 15.5.29
+   - Local:        http://localhost:3000
+   - Network:      http://172.17.46.142:3000
+   - Environments: .env.local
+
+ ✓ Starting...

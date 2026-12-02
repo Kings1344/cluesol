@@ -81,7 +81,7 @@ export function evaluateRules(
     liqOk = gap >= buffer ? "pass" : "fail";
     liqDetail = gap < 0n ? `stop is past liquidation` : `gap ${fmtUsd(gap)} (min ${fmtUsd(buffer)})`;
   }
-  out.push({ id: "liq", label: "Liquidation safely beyond stop", status: liqOk, detail: liqDetail });
+  out.push({ id: "liq", label: "Stop clear of liquidation", status: liqOk, detail: liqDetail });
 
   const cost = o.margin + fee(n, m.takerFeeBps);
   out.push({ id: "collateral", label: "Free collateral", status: o.size === 0n ? "na" : cost <= freeCollateral ? "pass" : "fail", detail: `${fmtUsd(cost)} needed / ${fmtUsd(freeCollateral)}` });

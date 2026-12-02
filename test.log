@@ -1,0 +1,19 @@
+warning: use of deprecated method `anchor_lang::prelude::AccountInfo::<'a>::realloc`: Use AccountInfo::resize() instead
+  --> programs/cluesol/src/lib.rs:27:1
+   |
+27 | #[program]
+   | ^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+   = note: this warning originates in the attribute macro `program` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `cluesol` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.82s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.39s
+     Running unittests src/lib.rs (/home/kala/cluesol/target/debug/build/cluesol/fba20ed0113fb563/out/cluesol-fba20ed0113fb563)
+
+Found a 'test' script in the Anchor.toml. Running it as a test suite!
+
+Running test suite: "/home/kala/cluesol/Anchor.toml"
+
+IDL synced (program id: DMfyFDwZ6skNapf4X7h9tEcHtdhm2tSUX1mms9vjCoan)

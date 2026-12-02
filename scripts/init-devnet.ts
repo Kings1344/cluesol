@@ -7,7 +7,7 @@
  * market 1 SOL-DEMO (operator-controlled price, for the scripted demo), and optionally
  * seeds the house pool with HOUSE_FUND_USDC from the admin's USDC account.
  */
-import { BN } from "@coral-xyz/anchor";
+import { BN } from "@cluesol/sdk";
 import { PublicKey, SystemProgram } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { DEVNET_USDC_MINT, encodeSymbol, fetchHermesPrice, MARKET_INDEX } from "@cluesol/sdk";
@@ -42,7 +42,7 @@ async function main() {
     livePrice = (await fetchHermesPrice()).price;
     console.log(`Pyth Hermes SOL/USD: ${fmtUsd(livePrice)}`);
   } catch (e) {
-    throw new Error(`Could not fetch Pyth Hermes price: ${e}`);
+    livePrice = BigInt(Math.round(Number(process.env.INITIAL_PRICE ?? 150) * 1e6)); console.log(`Hermes unavailable (${e}); using INITIAL_PRICE ${fmtUsd(livePrice)}`);
   }
 
   const markets = [
@@ -65,7 +65,7 @@ async function main() {
         takerFeeBps: 5,
         maintMarginBps: 500,
         slippageBufferBps: 10,
-        maxLeverageBps: 200_000,
+        maxLeverageBps: 100_000,
         lotSize: new BN(1_000_000),
         minNotional: new BN(1_000_000),
       })
@@ -93,7 +93,7 @@ async function main() {
   console.log(`house pool ${fmtUsd(cfg.houseBalance)}, user collateral ${fmtUsd(cfg.totalUserCollateral)}`);
 }
 
-main().catch((e) => {
+main().then(() => process.exit(0)).catch((e) => {
   console.error(e);
   process.exit(1);
 });

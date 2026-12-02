@@ -66,11 +66,7 @@ export default function SettingsPage() {
           </div>
           {!profile && wallet && <p className="text-xs text-ink-400">Create your risk profile before depositing.</p>}
           <p className="text-xs text-ink-400">
-            Need devnet USDC? Use{" "}
-            <a className="text-emerald-glow" href="https://faucet.circle.com" target="_blank" rel="noreferrer">
-              faucet.circle.com
-            </a>{" "}
-            (Solana Devnet). Withdrawing free collateral is always allowed, including during cooldown.
+            Collateral is Cluesol&apos;s devnet test USDC, not real USDC. Ask the Cluesol team to send some to your wallet. Withdrawing free collateral is always allowed, including during cooldown.
           </p>
           <TxFeedback state={state} onClose={reset} />
         </div>

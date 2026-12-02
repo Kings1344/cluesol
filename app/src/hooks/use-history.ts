@@ -11,6 +11,7 @@ export function useHistory() {
   const [error, setError] = useState<string | null>(null);
   const trades = profile?.totalTrades ?? 0;
   const opened = profile?.nextPositionId ?? 0n;
+  const [nonce, setNonce] = useState(0);
 
   useEffect(() => {
     if (!reader || !wallet) return;
@@ -25,7 +26,7 @@ export function useHistory() {
       cancelled = true;
     };
     // refetch whenever a trade opens or closes
-  }, [reader, wallet, trades, opened]);
+  }, [reader, wallet, trades, opened, nonce]);
 
-  return { events, loading, error };
+  return { events, loading, error, reload: () => setNonce((x) => x + 1) };
 }

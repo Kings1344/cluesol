@@ -1,19 +1,26 @@
 @import "tailwindcss";
 
+/* Cluesol: institutional dark terminal. Charcoal surfaces, emerald for permitted, red for rejected, amber for warnings. */
 @theme {
-  --color-ink-950: #060807;
-  --color-ink-900: #0b0e0d;
-  --color-ink-850: #0f1312;
-  --color-ink-800: #141918;
-  --color-ink-700: #1d2423;
-  --color-ink-600: #2a3331;
-  --color-ink-400: #6b7a76;
-  --color-ink-300: #93a29e;
-  --color-ink-100: #dfe7e4;
+  --color-ink-950: #091013;
+  --color-ink-900: #0d161a;
+  --color-ink-850: #111c21;
+  --color-ink-800: #162329;
+  --color-ink-700: #1f2f36;
+  --color-ink-600: #2c3f47;
+  --color-ink-400: #74878f;
+  --color-ink-300: #9fb0b7;
+  --color-ink-100: #e4ecee;
   --color-emerald-glow: #34d399;
-  --color-loss: #f2555a;
-  --color-warn: #f0b429;
+  --color-loss: #e5535f;
+  --color-warn: #f5a524;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-canary: #f4e04d;
+  --color-canary-deep: #e2c92b;
+  --color-paper: #fbf6dc;
+  --color-carbon: #2f4bb8;
+  --color-stamp: #d7263d;
+  --font-hand: "Caveat", "Segoe Print", cursive;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -26,16 +33,76 @@ body {
 }
 
 .num {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
 }
 
-/* wallet-adapter button, restyled to match */
+.fs-hero {
+  font-size: clamp(44px, 6.6vw, 84px);
+}
+.fs-h2 {
+  font-size: clamp(30px, 3.6vw, 44px);
+}
+
+:focus-visible {
+  outline: 2px solid #34d399;
+  outline-offset: 2px;
+}
+
+/* Range input (leverage slider) */
+input[type="range"].lev {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--track, #252b31);
+  outline: none;
+}
+input[type="range"].lev::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #e7ebee;
+  border: 3px solid #10b981;
+  cursor: pointer;
+}
+input[type="range"].lev::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e7ebee;
+  border: 3px solid #10b981;
+  cursor: pointer;
+}
+
+/* A single entrance for the rejected-trade demo on the landing page */
+.reject-in {
+  animation: reject-in 600ms cubic-bezier(0.2, 0.9, 0.3, 1) 700ms both;
+}
+@keyframes reject-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reject-in {
+    animation: none;
+  }
+}
+
 .wallet-adapter-button-trigger {
-  background: var(--color-emerald-500, #10b981) !important;
+  background: #10b981 !important;
   color: #04120c !important;
-  height: 36px !important;
+  height: 34px !important;
   border-radius: 8px !important;
+  font-family: var(--font-sans) !important;
   font-size: 13px !important;
   font-weight: 600 !important;
   padding: 0 14px !important;
@@ -47,4 +114,149 @@ body {
 
 input[type="number"]::-webkit-inner-spin-button {
   opacity: 0.3;
+}
+
+/* ---------- Landing page: order-ticket identity (ink-navy, canary, stamp) ---------- */
+.theme-ticket {
+  --color-ink-950: #0b1128;
+  --color-ink-900: #111a3a;
+  --color-ink-850: #152048;
+  --color-ink-800: #1a2655;
+  --color-ink-700: #263470;
+  --color-ink-600: #36478a;
+  --color-ink-400: #8390c0;
+  --color-ink-300: #adb6dc;
+  --color-ink-100: #eef0fa;
+  font-family: "Archivo", var(--font-sans);
+  background: #0b1128;
+}
+.theme-ticket .fs-hero {
+  font-size: clamp(52px, 8.4vw, 112px);
+}
+.theme-ticket .fs-h2 {
+  font-size: clamp(38px, 5vw, 60px);
+}
+.fs-h2b {
+  font-size: clamp(34px, 4.4vw, 52px);
+}
+.fs-h3 {
+  font-size: clamp(32px, 4vw, 46px);
+}
+.condensed {
+  font-stretch: 72%;
+  font-variation-settings: "wdth" 72;
+}
+
+.fs-hero {
+  font-size: clamp(52px, 8.4vw, 112px);
+}
+.fs-h2 {
+  font-size: clamp(38px, 5vw, 60px);
+}
+.fs-h2b {
+  font-size: clamp(34px, 4.4vw, 52px);
+}
+.fs-h3 {
+  font-size: clamp(32px, 4vw, 46px);
+}
+
+.hand {
+  font-family: var(--font-hand);
+}
+
+/* Rubber stamp: slams onto the ticket once. */
+.stamp {
+  color: var(--color-stamp);
+  border: 4px solid currentColor;
+  border-radius: 6px;
+  mix-blend-mode: multiply;
+  transform: rotate(-9deg);
+  animation: stamp-in 520ms cubic-bezier(0.2, 1.4, 0.4, 1) 900ms both;
+  -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 62%, rgba(0, 0, 0, 0.78) 100%);
+  mask-image: radial-gradient(circle at 30% 40%, #000 62%, rgba(0, 0, 0, 0.78) 100%);
+}
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: rotate(-16deg) scale(1.9);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(-8deg) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-9deg) scale(1);
+  }
+}
+.stamp-now {
+  animation-delay: 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp {
+    animation: none;
+  }
+}
+
+/* Ticket paper with faint ruled lines */
+.ticket {
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 31px, rgba(47, 75, 184, 0.13) 31px 32px),
+    var(--color-paper);
+  color: #1d2650;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 30px 60px -20px rgba(0, 0, 0, 0.55),
+    0 8px 18px -8px rgba(0, 0, 0, 0.45);
+}
+
+
+/* ---------- Landing page (charcoal + emerald, warm ticket as the accent) ---------- */
+.theme-home {
+  font-family: var(--font-sans);
+}
+.theme-home .condensed {
+  font-family: "Archivo", var(--font-sans);
+}
+.hero-glow {
+  background:
+    radial-gradient(60% 55% at 85% 20%, rgba(16, 185, 129, 0.16), transparent 70%),
+    radial-gradient(40% 40% at 10% 0%, rgba(52, 211, 153, 0.06), transparent 70%),
+    linear-gradient(180deg, #0b1416 0%, var(--color-ink-950) 100%);
+}
+.cta-glow {
+  background:
+    radial-gradient(70% 90% at 50% 120%, rgba(16, 185, 129, 0.28), transparent 70%),
+    linear-gradient(180deg, var(--color-ink-900), var(--color-ink-950));
+}
+/* Ticket stub perforation along the top edge */
+.ticket-perf::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: -5px;
+  height: 10px;
+  background: radial-gradient(circle at 5px 5px, var(--color-ink-950) 4px, transparent 4.5px) 0 0 / 14px 10px repeat-x;
+}
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.float-slow {
+  animation: float-y 7s ease-in-out infinite;
+}
+.float-fast {
+  animation: float-y 5.5s ease-in-out -2s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .float-slow,
+  .float-fast {
+    animation: none;
+  }
 }

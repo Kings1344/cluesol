@@ -2,6 +2,7 @@
 name = "cluesol-risk"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.79"
 description = "Deterministic, dependency-free risk engine shared by the Cluesol Anchor program and its test vectors."
 license = "Apache-2.0"
 

@@ -7,11 +7,11 @@ package_manager = "pnpm"
 resolution = true
 skip-lint = false
 
-[programs.localnet]
-cluesol = "C1uesoLRiskPo1icyProgram1111111111111111111"
-
 [programs.devnet]
-cluesol = "C1uesoLRiskPo1icyProgram1111111111111111111"
+cluesol = "DMfyFDwZ6skNapf4X7h9tEcHtdhm2tSUX1mms9vjCoan"
+
+[programs.localnet]
+cluesol = "DMfyFDwZ6skNapf4X7h9tEcHtdhm2tSUX1mms9vjCoan"
 
 [registry]
 url = "https://api.apr.dev"

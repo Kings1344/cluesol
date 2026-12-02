@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { pricePnl, settle, Side } from "@cluesol/risk";
 import type { MarketView, PositionView } from "@cluesol/sdk";
-import { Badge, Button, Empty, Input } from "@/components/ui";
+import { Button, Empty, Input } from "@/components/ui";
 import { TxFeedback } from "@/components/tx-feedback";
 import { useCluesol } from "@/hooks/use-cluesol";
 import { useTx } from "@/hooks/use-tx";
+import { X } from "lucide-react";
+import { notional } from "@cluesol/risk";
 import { cn, fmtLev, fmtPrice, fmtSignedUsd, fmtSize, fmtUsd, parseUsd } from "@/lib/utils";
 
 export function unrealized(p: PositionView, m?: MarketView) {
@@ -27,15 +29,17 @@ export function PositionsTable({ compact }: { compact?: boolean }) {
 
   return (
     <div>
-      <div className="px-3 pt-3">
-        <TxFeedback state={state} onClose={reset} />
-      </div>
+      {state.kind !== "idle" && (
+        <div className="px-3 pt-3">
+          <TxFeedback state={state} onClose={reset} />
+        </div>
+      )}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[860px] text-xs">
-          <thead className="text-[11px] uppercase tracking-wider text-ink-400">
-            <tr className="border-b border-ink-700/70">
-              {["Market", "Size", "Entry", "Mark", "Liq.", "Stop", "Target", "Lev.", "Margin", "uPnL (net of fees)", ""].map((h) => (
-                <th key={h} className="px-3 py-2 text-left font-medium">
+        <table className="w-full min-w-[900px] text-[12px]">
+          <thead className="text-[11.5px] text-ink-400">
+            <tr className="border-b border-ink-800">
+              {["Market", "Size", "Value", "Entry", "Mark", "Liq.", "Stop", "Target", "Lev.", "Margin", "uPnL (net of fees)", ""].map((h) => (
+                <th key={h} className="px-3 py-2 text-left font-normal">
                   {h}
                 </th>
               ))}
@@ -47,14 +51,16 @@ export function PositionsTable({ compact }: { compact?: boolean }) {
               const { net } = unrealized(p, m);
               const key = p.address.toBase58();
               return (
-                <tr key={key} className="border-b border-ink-800 last:border-0">
-                  <td className="px-3 py-2.5">
-                    <div className="flex items-center gap-2">
-                      <Badge tone={p.side === Side.Long ? "good" : "bad"}>{p.side === Side.Long ? "Long" : "Short"}</Badge>
-                      <span className="font-medium text-ink-100">{m?.symbol ?? "?"}</span>
+                <tr key={key} className="border-b border-ink-800/80 last:border-0 hover:bg-ink-850/60">
+                  <td className="relative py-2 pl-4 pr-3">
+                    <span aria-hidden className={cn("absolute inset-y-1.5 left-0 w-[3px] rounded-r", p.side === Side.Long ? "bg-emerald-500" : "bg-loss")} />
+                    <div className="font-medium text-ink-100">{m?.symbol ?? "?"}</div>
+                    <div className={cn("text-[11px]", p.side === Side.Long ? "text-emerald-glow" : "text-loss")}>
+                      {p.side === Side.Long ? "Long" : "Short"} {fmtLev(p.leverageBps)}
                     </div>
                   </td>
-                  <td className="num px-3 text-ink-300">{fmtSize(p.size)}</td>
+                  <td className="num px-3 text-ink-300">{fmtSize(p.size)} SOL</td>
+                  <td className="num px-3 text-ink-300">{m ? fmtUsd(notional(p.size, m.price)) : "—"}</td>
                   <td className="num px-3 text-ink-300">{fmtPrice(p.entryPrice)}</td>
                   <td className="num px-3 text-ink-100">{m ? fmtPrice(m.price) : "—"}</td>
                   <td className="num px-3 text-warn">{fmtPrice(p.liqPrice)}</td>
@@ -86,9 +92,15 @@ export function PositionsTable({ compact }: { compact?: boolean }) {
                     {!compact && <div className="text-[10px] font-normal text-ink-400">risk {fmtUsd(p.riskAmount)}</div>}
                   </td>
                   <td className="px-3 text-right">
-                    <Button size="sm" variant="secondary" disabled={!client || state.kind === "pending"} onClick={() => client && run("Close position", () => client.closePosition(p))}>
-                      Close
-                    </Button>
+                    <button
+                      type="button"
+                      disabled={!client || state.kind === "pending"}
+                      onClick={() => client && run("Close position", () => client.closePosition(p))}
+                      className="inline-flex h-7 items-center gap-1 rounded border border-ink-700 px-2 text-[11.5px] text-ink-300 hover:border-loss/60 hover:text-loss disabled:opacity-40"
+                      aria-label={`Close ${m?.symbol ?? ""} position`}
+                    >
+                      <X size={12} /> Close
+                    </button>
                   </td>
                 </tr>
               );

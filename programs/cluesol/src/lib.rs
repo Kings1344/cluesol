@@ -22,7 +22,7 @@ use instructions::*;
 use state::PolicyData;
 
 // Placeholder — replaced by `anchor keys sync` with your own program keypair.
-declare_id!("C1uesoLRiskPo1icyProgram1111111111111111111");
+declare_id!("DMfyFDwZ6skNapf4X7h9tEcHtdhm2tSUX1mms9vjCoan");
 
 #[program]
 pub mod cluesol {

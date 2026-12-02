@@ -15,7 +15,7 @@ function WalletLayer({ children }: { children: ReactNode }) {
   const wallets = useMemo(() => [new SolflareWalletAdapter()], []);
   return (
     <ConnectionProvider endpoint={cluster.endpoint} config={{ commitment: "confirmed" }} key={cluster.endpoint}>
-      <WalletProvider wallets={wallets} autoConnect>
+      <WalletProvider wallets={wallets} autoConnect onError={(e) => console.warn("[wallet]", e?.name, e?.message)}>
         <WalletModalProvider>
           <CluesolProvider>{children}</CluesolProvider>
         </WalletModalProvider>

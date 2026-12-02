@@ -15,7 +15,8 @@
     "set-price": "tsx scripts/set-price.ts",
     "keeper": "tsx keeper/src/index.ts",
     "dev": "pnpm --filter @cluesol/app dev",
-    "build:app": "pnpm --filter @cluesol/app build"
+    "build:app": "pnpm --filter @cluesol/app build",
+    "test-usdc": "tsx scripts/test-usdc.ts"
   },
   "dependencies": {
     "@cluesol/risk": "workspace:*",

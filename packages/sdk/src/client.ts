@@ -1,4 +1,4 @@
-import { AnchorProvider, BN, EventParser, Program } from "@coral-xyz/anchor";
+import { AnchorProvider, BN, EventParser, Program } from "./anchor-compat";
 import {
   ComputeBudgetProgram,
   PublicKey,
@@ -326,19 +326,48 @@ export class CluesolClient {
   }
 
   /** Parses Cluesol events from recent transactions touching the user's profile PDA. */
+  /**
+   * Program events from the profile's transactions, newest first. Failed
+   * transactions (orders the program refused, recorded on-chain) are returned
+   * as `orderRejected` with the parsed program error and the decoded order.
+   */
   async fetchHistory(owner = this.wallet, limit = 50): Promise<HistoryEvent[]> {
     const sigs = await this.connection.getSignaturesForAddress(this.profileAddress(owner), { limit });
     const parser = new EventParser(this.programId, this.program.coder);
     const out: HistoryEvent[] = [];
-    const ok = sigs.filter((s) => !s.err);
     const txs = await Promise.all(
-      ok.map((s) => this.connection.getTransaction(s.signature, { maxSupportedTransactionVersion: 0, commitment: "confirmed" })),
+      sigs.map((s) => this.connection.getTransaction(s.signature, { maxSupportedTransactionVersion: 0, commitment: "confirmed" }).catch(() => null)),
     );
     txs.forEach((tx, i) => {
+      const sig = sigs[i];
       const logs = tx?.meta?.logMessages;
+      const base = { signature: sig.signature, slot: sig.slot, blockTime: sig.blockTime ?? null };
+      if (sig.err) {
+        if (!tx) return;
+        const parsed = parseCluesolError({ message: JSON.stringify(sig.err) }, logs ?? []);
+        let instruction: string | undefined;
+        let order: Record<string, any> | undefined;
+        let accounts: string[] = [];
+        try {
+          const msg: any = tx.transaction.message;
+          const keys: PublicKey[] = msg.staticAccountKeys ?? msg.accountKeys ?? [];
+          for (const ix of msg.compiledInstructions ?? []) {
+            if (!keys[ix.programIdIndex]?.equals(this.programId)) continue;
+            const dec: any = this.program.coder.instruction.decode(Buffer.from(ix.data));
+            if (!dec) continue;
+            instruction = dec.name;
+            order = Object.values(dec.data ?? {}).find((v: any) => v && typeof v === "object" && "size" in v) as any;
+            accounts = ix.accountKeyIndexes.map((k: number) => keys[k]?.toBase58()).filter(Boolean);
+          }
+        } catch {
+          /* undecodable: keep the error only */
+        }
+        out.push({ name: "orderRejected", ...base, data: { error: { name: parsed.name, code: parsed.code, message: parsed.message }, instruction, order, accounts } });
+        return;
+      }
       if (!logs) return;
       for (const ev of parser.parseLogs(logs)) {
-        out.push({ name: ev.name.charAt(0).toLowerCase() + ev.name.slice(1), signature: ok[i].signature, slot: ok[i].slot, blockTime: ok[i].blockTime ?? null, data: ev.data as any });
+        out.push({ name: ev.name.charAt(0).toLowerCase() + ev.name.slice(1), ...base, data: ev.data as any });
       }
     });
     return out;

@@ -19,7 +19,7 @@ The script prints each step and an explorer link per transaction. It finishes wi
 
 ## Option B: live in the UI (SOL-DEMO market)
 1. **Landing.** Read the headline, then click **Launch Cluesol** and connect Phantom on Devnet.
-2. **Rules.** Click **Demo preset** ($10, 5x, $30/day, 2 losses → 30 min, stop required), then **Create profile on-chain**. Deposit $200 under **Account**.
+2. **Rules.** Click the **Balanced** preset ($10, 5x, $30/day, 2 losses → 30 min, stop required), then **Create profile on-chain**. Deposit $200 under **Account**.
 3. **Trade → SOL-DEMO, Long.** Enter risk $10 and stop $147. Cluesol computes about 3.03 SOL at 5x with liquidation around $127.50, and every rule shows ✓. Open the position.
 4. In a terminal, the operator moves the price:
    ```bash
@@ -27,8 +27,8 @@ The script prints each step and an explorer link per transaction. It finishes wi
    ```
    The keeper (`pnpm keeper`) executes the stop and the loss shows in **History**. Run `pnpm set-price 150` to reset it.
 5. Repeat for the second loss. The header flips to **Cooldown 29m…**.
-6. Open **Advanced** and set Force leverage to **10**. The checklist shows a cooldown ✗ and a leverage ✗.
-7. Click **Submit anyway — let the program decide**. The red **TRADE REJECTED · Cooldown active. Try again in 30 minutes.** banner appears with the program logs and a link to the failed transaction on-chain.
+6. Drag the leverage slider to **10×**. The checklist shows a cooldown ✗ and a leverage ✗.
+7. Click **Submit anyway, let the program decide**. The red **TRADE REJECTED · Cooldown active. Try again in 30 minutes.** banner appears with the program logs and a link to the failed transaction on-chain.
 
 Point out to judges that the UI let you submit. The rejection came from the program, and the explorer link proves it.
 

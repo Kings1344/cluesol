@@ -124,6 +124,13 @@ export function parseCluesolError(err: unknown, logsOverride?: string[], signatu
       name = PROGRAM_ERRORS[code - 6000];
     }
   }
+  if (!name) {
+    const m = text.match(/"Custom":\s*(\d+)/);
+    if (m) {
+      code = Number(m[1]);
+      name = PROGRAM_ERRORS[code - 6000];
+    }
+  }
   const cd = text.match(/cooldown_remaining_secs=(\d+)/);
   const cooldownRemainingSecs = cd ? Number(cd[1]) : undefined;
   const known = name && (PROGRAM_ERRORS as readonly string[]).includes(name);

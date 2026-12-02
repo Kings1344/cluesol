@@ -26,7 +26,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
 Button.displayName = "Button";
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-xl border border-ink-700 bg-ink-900", className)} {...props} />;
+  return <div className={cn("rounded-lg border border-ink-700/80 bg-ink-900", className)} {...props} />;
 }
 
 export function CardHeader({ title, subtitle, right, className }: { title: ReactNode; subtitle?: ReactNode; right?: ReactNode; className?: string }) {
@@ -45,7 +45,7 @@ export function Badge({ tone = "neutral", className, children }: { tone?: "neutr
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider",
+        "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-semibold",
         tone === "neutral" && "bg-ink-700 text-ink-300",
         tone === "good" && "bg-emerald-500/12 text-emerald-glow",
         tone === "bad" && "bg-loss/12 text-loss",
@@ -62,7 +62,7 @@ export function Badge({ tone = "neutral", className, children }: { tone?: "neutr
 export function Stat({ label, value, sub, tone, className }: { label: string; value: ReactNode; sub?: ReactNode; tone?: "good" | "bad" | "warn"; className?: string }) {
   return (
     <div className={cn("min-w-0", className)}>
-      <div className="text-[11px] font-medium uppercase tracking-wider text-ink-400">{label}</div>
+      <div className="text-[12px] font-medium text-ink-400">{label}</div>
       <div className={cn("num mt-1 truncate text-lg font-semibold text-ink-100", tone === "good" && "text-emerald-glow", tone === "bad" && "text-loss", tone === "warn" && "text-warn")}>{value}</div>
       {sub && <div className="mt-0.5 text-xs text-ink-400">{sub}</div>}
     </div>
@@ -117,7 +117,7 @@ export function Segmented<T extends string | number>({ value, onChange, options,
               ? o.tone === "bad"
                 ? "bg-loss text-white"
                 : o.tone === "good"
-                  ? "bg-emerald-500 text-[#04120c]"
+                  ? "bg-emerald-glow text-ink-950"
                   : "bg-ink-600 text-ink-100"
               : "text-ink-400 hover:text-ink-100",
           )}
