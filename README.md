@@ -2,7 +2,7 @@
 
 **Trade with discipline. Enforced by code.**
 
-Cluesol is a risk-first perpetuals exchange on Solana. You set your trading rules first: max loss per trade, max leverage, daily loss limit, a losing-streak cooldown, a mandatory stop-loss and a minimum gap between your stop and liquidation. The rules are stored in your onchain profile, and the Cluesol program checks every order against them. If an order breaks a rule, the transaction fails and no position is opened.
+Cluesol is a risk-first perpetuals exchange on Solana. You set six risk controls first: max loss per trade, max leverage, daily loss limit, a losing-streak cooldown, a stop-loss requirement and a liquidation buffer (a minimum gap between your stop and liquidation). They are stored in your onchain profile, and the Cluesol program runs 8 ordered checks on every order. If an order breaks a rule, the transaction fails and no position is opened.
 
 - **Live app:** https://cluesol.vercel.app
 - **Program (devnet):** [`DMfyFDwZ6skNapf4X7h9tEcHtdhm2tSUX1mms9vjCoan`](https://explorer.solana.com/address/DMfyFDwZ6skNapf4X7h9tEcHtdhm2tSUX1mms9vjCoan?cluster=devnet)
@@ -21,24 +21,46 @@ Most traders don't blow up from bad analysis. They blow up from one oversized tr
 
 ## How it works
 
-1. **Configure your rules.** Pick Conservative, Balanced or Aggressive, or set custom limits. One transaction creates a profile account derived from your wallet.
+1. **Configure your risk controls.** Pick Conservative, Balanced or Aggressive, or set custom limits. One transaction creates a profile account derived from your wallet.
 2. **Connect and deposit.** Phantom or Solflare on devnet. Test USDC goes into a Cluesol vault as collateral.
 3. **Trade by risk, not by leverage.** You enter how much you're willing to lose and where your stop goes. The app sizes the position with the same integer math the program uses, then simulates it against the deployed program (`validate_trade`) before you sign.
-4. **Rule-breaking orders are refused onchain.** `open_position` re-runs every check. The first failing rule aborts the transaction with a named error.
+4. **Rule-breaking orders are refused onchain.** `open_position` runs the same 8 checks again. The first failing check aborts the transaction with a named error.
 
 ## What the program enforces
 
-| Rule | Refused when | Error |
-|---|---|---|
-| Max loss per trade | Move to stop + open/close fees + 10 bps slippage allowance exceeds your limit | 6008 `TradeRiskExceeded` |
-| Max leverage | Size ÷ margin is above your cap or the market's | 6007 `MaxLeverageExceeded` |
-| Daily loss limit | Today's realized losses + risk already open would pass your limit (UTC day) | 6010 `DailyRiskExceeded` |
-| Losing-streak cooldown | You hit your streak limit and the cooldown hasn't ended | 6002 `CooldownActive` |
-| Stop-loss required | The order has no stop | 6003 `StopLossRequired` |
-| Stop on the right side | A long's stop is above entry, or a short's is below | 6004 `InvalidStopLoss` |
-| Liquidation safety | Liquidation would be hit before the stop (minimum buffer, % of entry) | 6011 `LiquidationSafety` |
+Three numbers, three different things:
 
-Checks run in this order: size, cooldown, stop, take-profit, margin and leverage, risk per trade, daily loss, liquidation buffer.
+- **6 risk controls**: the rules a trader sets.
+- **7 settings**: how those controls are stored in the profile (the cooldown control has two settings).
+- **8 ordered checks**: what `validate_order` in `crates/cluesol-risk` runs on every `validate_trade` and `open_position`. Six enforce the risk controls; two (order size, take-profit side) check that the order itself is valid.
+
+### The 6 risk controls and their 7 settings
+
+| Risk control | Setting(s) in the profile | Refused when | Error |
+|---|---|---|---|
+| Max loss per trade | `max_loss_per_trade` | Move to stop + open and close fees + 10 bps slippage allowance exceeds the limit | 6008 `TradeRiskExceeded` |
+| Max leverage | `max_leverage_bps` | Size ÷ margin is above your cap or the market's (margin must also exceed maintenance: 6006 `InsufficientMargin`) | 6007 `MaxLeverageExceeded` |
+| Daily loss limit | `daily_loss_limit` | Today's realized losses already reached the limit, or realized losses + open risk + this trade would pass it (UTC day) | 6009 `DailyLossLimitReached`, 6010 `DailyRiskExceeded` |
+| Losing-streak cooldown | `max_consecutive_losses`, `cooldown_secs` | The streak limit was hit and the cooldown hasn't ended | 6002 `CooldownActive` |
+| Stop-loss requirement | `require_stop_loss` | The setting is on and the order has no stop, or any stop is on the wrong side of entry | 6003 `StopLossRequired`, 6004 `InvalidStopLoss` |
+| Liquidation buffer | `min_liq_buffer_bps` | The order has a stop and it sits less than the buffer (% of entry) before liquidation | 6011 `LiquidationSafety` |
+
+### The 8 ordered checks
+
+The first failing check aborts the transaction with its error code.
+
+| # | Check | Enforces | Error |
+|---|---|---|---|
+| 1 | Order size (non-zero, lot-aligned, at least the market's minimum notional) | Order validity | 6001 `InvalidSize` |
+| 2 | Losing-streak cooldown | Risk control | 6002 |
+| 3 | Stop-loss requirement and stop side | Risk control | 6003, 6004 |
+| 4 | Take-profit side (if set) | Order validity | 6005 `InvalidTakeProfit` |
+| 5 | Margin and max leverage | Risk control | 6006, 6007 |
+| 6 | Max loss per trade | Risk control | 6008 |
+| 7 | Daily loss limit | Risk control | 6009, 6010 |
+| 8 | Liquidation buffer (if a stop is set) | Risk control | 6011 |
+
+Around those, `open_position` also applies protocol guards: protocol not paused, market active, price no older than the market's max age (`StalePrice`), valid side, and your optional slippage limit (6013 `SlippageExceeded`). After the 8 checks pass, free collateral must cover margin plus the opening fee (`InsufficientCollateral`). `validate_trade` runs the price-freshness check, the slippage guard and the 8 checks without changing any state, which is how the app previews an order before you sign.
 
 Other guarantees:
 - **One profile per wallet.** Rules, streak, cooldown and daily loss live in a PDA that can't be closed or re-created, so reconnecting never resets them.

@@ -20,7 +20,7 @@ The script prints each step and an explorer link per transaction. It finishes wi
 ## Option B: live in the UI (SOL-DEMO market)
 1. **Landing.** Read the headline, then click **Launch Cluesol** and connect Phantom on Devnet.
 2. **Rules.** Click the **Balanced** preset ($10, 5x, $30/day, 2 losses → 30 min, stop required), then **Create profile on-chain**. Deposit $200 under **Account**.
-3. **Trade → SOL-DEMO, Long.** Enter risk $10 and stop $147. Cluesol computes about 3.03 SOL at 5x with liquidation around $127.50, and every rule shows ✓. Open the position.
+3. **Trade → SOL-DEMO, Long.** Enter risk $10 and stop $147. Cluesol computes about 3.03 SOL at 5x with liquidation around $127.50, and every check shows ✓. Open the position.
 4. In a terminal, the operator moves the price:
    ```bash
    pnpm set-price 146.90

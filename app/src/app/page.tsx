@@ -179,7 +179,7 @@ const CONTROLS: { title: string; body: string; code: string; visual: React.React
     ),
   },
   {
-    title: "Leverage restrictions",
+    title: "Maximum leverage",
     body: "Size divided by margin must stay under your cap and the market's. A small risk amount doesn't buy extra leverage.",
     code: "6007 MaxLeverageExceeded",
     visual: (
@@ -198,8 +198,8 @@ const CONTROLS: { title: string; body: string; code: string; visual: React.React
   },
   {
     title: "Daily loss limit",
-    body: "Losses realized today plus the risk already open can't pass your daily limit. The window resets at 00:00 UTC.",
-    code: "6010 DailyRiskExceeded",
+    body: "Once today's realized losses reach your limit, new trades stop. Before that, today's losses plus open risk plus this trade must fit. Resets at 00:00 UTC.",
+    code: "6009 DailyLossLimitReached, 6010 DailyRiskExceeded",
     visual: (
       <div className="flex items-center gap-4">
         <svg viewBox="0 0 44 44" className="h-14 w-14 -rotate-90" aria-hidden>
@@ -215,7 +215,7 @@ const CONTROLS: { title: string; body: string; code: string; visual: React.React
   },
   {
     title: "Losing-streak cooldown",
-    body: "Hit your streak limit and new positions are blocked until the timer ends. Closing positions and withdrawing still work.",
+    body: "Two settings: how many losses in a row start it, and how long it lasts. New positions are blocked until it ends. Closing and withdrawing still work.",
     code: "6002 CooldownActive",
     visual: (
       <div className="flex items-center gap-3">
@@ -228,8 +228,8 @@ const CONTROLS: { title: string; body: string; code: string; visual: React.React
     ),
   },
   {
-    title: "Mandatory stop-loss",
-    body: "With this rule on, every order needs a stop on the correct side of entry: below it for a long, above it for a short.",
+    title: "Stop-loss requirement",
+    body: "With this setting on, an order without a stop is refused. Any stop you do set must be on the correct side of entry: below it for a long, above it for a short.",
     code: "6003 StopLossRequired, 6004 InvalidStopLoss",
     visual: (
       <div className="space-y-1.5 text-[11.5px]">
@@ -247,8 +247,8 @@ const CONTROLS: { title: string; body: string; code: string; visual: React.React
     ),
   },
   {
-    title: "Liquidation safety check",
-    body: "Your stop must sit a minimum distance before the liquidation price, so the stop fires before liquidation can.",
+    title: "Liquidation buffer",
+    body: "When an order has a stop, it must sit at least your buffer (a % of entry) before the liquidation price, so the stop fires first.",
     code: "6011 LiquidationSafety",
     visual: (
       <div className="space-y-1.5 text-[11.5px]">
@@ -274,11 +274,25 @@ const STEPS = [
   { title: "Configure your trading rules", body: "Pick Conservative, Balanced or Aggressive, or set your own limits. One transaction stores them in a profile account tied to your wallet." },
   { title: "Connect your Solana wallet", body: "Phantom or Solflare on devnet. Deposit test USDC as collateral. Your rules, streak and daily loss live on-chain, not in the browser." },
   { title: "Trade inside your limits", body: "Enter how much you're willing to lose and where your stop goes. Cluesol sizes the position and simulates it against the program before you sign." },
-  { title: "Rule-breaking trades are refused", body: "The program re-checks every rule when the order arrives. If one fails, the transaction fails with a named error and no position is opened." },
+  { title: "Rule-breaking trades are refused", body: "The program runs its 8 checks when the order arrives. If one fails, the transaction fails with a named error and no position is opened." },
 ];
 
 /** The order `validate_order` runs its checks in, from the program source. */
-const CHECKS = ["Size and minimum notional", "Cooldown", "Stop-loss present and on the right side", "Take-profit on the right side", "Margin and leverage", "Risk per trade", "Daily loss", "Liquidation buffer"];
+/**
+ * The 8 ordered checks in `validate_order` (crates/cluesol-risk), shared by
+ * `validate_trade` and `open_position`. Six enforce the six risk controls;
+ * two (order size, take-profit side) are order-validity checks with no setting.
+ */
+const CHECKS: { name: string; codes: string; control: boolean }[] = [
+  { name: "Order size", codes: "6001", control: false },
+  { name: "Losing-streak cooldown", codes: "6002", control: true },
+  { name: "Stop-loss requirement", codes: "6003, 6004", control: true },
+  { name: "Take-profit side", codes: "6005", control: false },
+  { name: "Margin and maximum leverage", codes: "6006, 6007", control: true },
+  { name: "Maximum loss per trade", codes: "6008", control: true },
+  { name: "Daily loss limit", codes: "6009, 6010", control: true },
+  { name: "Liquidation buffer", codes: "6011", control: true },
+];
 
 /* --------------------------------------------------------------------- page */
 
@@ -342,9 +356,9 @@ export default function Landing() {
 
           <dl className="mx-auto mt-16 grid max-w-[720px] grid-cols-3 divide-x divide-ink-800 rounded-2xl border border-ink-800 bg-ink-900/70 py-5 backdrop-blur">
             {[
-              ["7", "rules checked on every order"],
-              ["1", "risk profile per wallet, never reset"],
-              ["0", "positions opened when a rule fails"],
+              ["6", "risk controls you set"],
+              ["8", "checks the program runs on every order"],
+              ["0", "positions opened when one fails"],
             ].map(([v, l]) => (
               <div key={l} className="px-3">
                 <dt className="num text-[26px] font-semibold text-ink-100">{v}</dt>
@@ -379,9 +393,9 @@ export default function Landing() {
       {/* B. Risk controls */}
       <section id="controls" className="scroll-mt-6 border-t border-ink-800 bg-ink-900/40">
         <div className="mx-auto max-w-[1200px] px-5 py-20 md:py-24">
-          <h2 className="display text-[clamp(2rem,4.4vw,3.4rem)] max-w-[16ch] font-semibold leading-[1.02] [text-wrap:balance]">Six controls between you and a bad trade</h2>
+          <h2 className="display text-[clamp(2rem,4.4vw,3.4rem)] max-w-[16ch] font-semibold leading-[1.02] [text-wrap:balance]">Six risk controls between you and a bad trade</h2>
           <p className="mt-4 max-w-[60ch] text-[16px] leading-relaxed text-ink-300">
-            Each one maps to a check in the program and a named error. The figures below use the demo rules: $10 per trade, 5× leverage, $30 a day, 30 minutes after two losses.
+            You set them once, as seven settings in your profile (the cooldown has two: streak length and duration). Each control is enforced by a check in the program with its own error code. The figures use the Balanced preset: $10 per trade, 5× leverage, $30 a day, 30 minutes after two losses.
           </p>
           <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {CONTROLS.map((c) => (
@@ -404,7 +418,7 @@ export default function Landing() {
           <div>
             <h2 className="display text-[clamp(2rem,4.4vw,3.4rem)] font-semibold leading-[1.02] [text-wrap:balance]">The website previews. The program decides.</h2>
             <p className="mt-5 max-w-[52ch] text-[16px] leading-relaxed text-ink-300">
-              Opening a position is a Solana transaction to the Cluesol program. Before any position account is created, it runs every rule against your stored profile. Calling
+              Opening a position is a Solana transaction to the Cluesol program. Before any position account is created, it runs 8 checks against your stored profile: one for each of your six risk controls, plus two that make sure the order itself is valid. Calling
               the program directly or from another app goes through the same checks.
             </p>
             <ul className="mt-8 space-y-4">
@@ -436,21 +450,28 @@ export default function Landing() {
               <li className="flex gap-3 border-l border-ink-700 pb-4 pl-4">
                 <div>
                   <div className="text-[13px] font-medium text-ink-100">Website simulates the order</div>
-                  <p className="text-[12.5px] text-ink-400">validate_trade runs against the deployed program before you sign.</p>
+                  <p className="text-[12.5px] text-ink-400">validate_trade runs the same 8 checks against the deployed program before you sign. Nothing changes onchain.</p>
                 </div>
               </li>
               <li className="flex gap-3 border-l border-ink-700 pb-4 pl-4">
                 <div>
                   <div className="text-[13px] font-medium text-ink-100">You sign open_position</div>
-                  <p className="text-[12.5px] text-ink-400">The program loads your profile and the market price, then checks in this order:</p>
+                  <p className="text-[12.5px] text-ink-400">
+                    First, protocol guards: trading not paused, market active, price fresh, and your slippage limit if you set one. Then the 8 checks, in this order:
+                  </p>
                   <ol className="mt-3 grid gap-1.5 sm:grid-cols-2">
                     {CHECKS.map((c, i) => (
-                      <li key={c} className="flex items-center gap-2 rounded-md border border-ink-800 bg-ink-950/60 px-2.5 py-1.5 text-[12px] text-ink-300">
+                      <li key={c.name} className="flex items-center gap-2 rounded-md border border-ink-800 bg-ink-950/60 px-2.5 py-1.5 text-[12px] text-ink-300">
                         <span className="num w-4 text-ink-400">{i + 1}</span>
-                        {c}
+                        <span className="min-w-0 flex-1">
+                          {c.name}
+                          {!c.control && <span className="text-ink-400"> (order validity)</span>}
+                        </span>
+                        <span className="num shrink-0 text-[11px] text-ink-400">{c.codes}</span>
                       </li>
                     ))}
                   </ol>
+                  <p className="mt-2.5 text-[12px] text-ink-400">Last, your free collateral must cover margin plus the opening fee.</p>
                 </div>
               </li>
               <li className="grid gap-2 pl-4 sm:grid-cols-2">
@@ -460,7 +481,7 @@ export default function Landing() {
                 </div>
                 <div className="rounded-xl border border-loss/30 bg-loss/[0.06] p-3">
                   <div className="text-[12.5px] font-semibold text-loss">First failure</div>
-                  <p className="mt-1 text-[12px] leading-snug text-ink-400">Transaction fails with that rule&apos;s error. No position, no margin taken.</p>
+                  <p className="mt-1 text-[12px] leading-snug text-ink-400">The transaction fails with that check&apos;s error code. No position, no margin taken.</p>
                 </div>
               </li>
             </ol>

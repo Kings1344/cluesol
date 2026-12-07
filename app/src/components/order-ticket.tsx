@@ -524,7 +524,7 @@ export function OrderTicket({ market, onPreview }: { market: MarketView; onPrevi
             >
               Submit anyway, let the program decide
             </Button>
-            <p className="text-center text-[11.5px] text-ink-400">The program re-checks every rule and will refuse this order.</p>
+            <p className="text-center text-[11.5px] text-ink-400">The program runs the same 8 checks and will refuse this order.</p>
           </div>
         )}
 

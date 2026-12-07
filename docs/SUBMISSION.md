@@ -13,13 +13,13 @@ Cluesol is a Solana perps exchange where your trading rules are enforced by the 
 
 ## Short description (about 100 words)
 
-Traders rarely blow up from bad analysis. They blow up from one oversized trade, too much leverage, or a revenge trade after two losses. Cluesol puts your risk rules onchain: max loss per trade, max leverage, daily loss limit, losing-streak cooldown, mandatory stop-loss and a liquidation buffer. Every order is checked by the Cluesol program, and if it breaks a rule the transaction fails with a named error. Rules can be tightened instantly but loosening waits behind a timelock, and your profile can't be reset. You size trades by what you're willing to lose, not by leverage. Live on Solana devnet.
+Traders rarely blow up from bad analysis. They blow up from one oversized trade, too much leverage, or a revenge trade after two losses. Cluesol puts six risk controls onchain: max loss per trade, max leverage, daily loss limit, losing-streak cooldown, a stop-loss requirement and a liquidation buffer. The Cluesol program runs 8 ordered checks on every order, and if one fails the transaction fails with a named error. Rules can be tightened instantly but loosening waits behind a timelock, and your profile can't be reset. You size trades by what you're willing to lose, not by leverage. Live on Solana devnet.
 
 ## Long description
 
 **Problem.** Every exchange lets you set a stop. None stops you from ignoring your own rules. Discipline breaks exactly when it matters: after losses, under pressure, at 2am.
 
-**Solution.** Cluesol turns personal trading rules into onchain restrictions. A trader creates a risk profile, a PDA tied to their wallet, holding seven rules. The `open_position` instruction checks size, cooldown, stop placement, margin and leverage, risk per trade, daily loss and the liquidation buffer before any position account exists. The first failing rule aborts the transaction with its own error code (for example `CooldownActive`, 6002).
+**Solution.** Cluesol turns personal trading rules into onchain restrictions. A trader creates a risk profile, a PDA tied to their wallet, holding six risk controls as seven settings (the cooldown has two: streak length and duration). Before any position account exists, `open_position` runs 8 ordered checks: order size, cooldown, stop-loss, take-profit side, margin and leverage, max loss per trade, daily loss, and the liquidation buffer. Six enforce the risk controls; two check that the order itself is valid. The first failing check aborts the transaction with its own error code (for example `CooldownActive`, 6002).
 
 **What makes it hold.**
 - Profiles can't be closed or re-created, so reconnecting never resets a losing streak.
@@ -43,9 +43,9 @@ Before recording: fresh Phantom wallet on Devnet with devnet SOL and test USDC (
 |---|---|---|
 | 0:00 | Homepage, the refused ticket | "Most traders don't lose from bad analysis. They lose from breaking their own rules. Cluesol makes those rules impossible to break." |
 | 0:15 | Launch → connect Phantom | "Your rules live in an account tied to your wallet. Reconnecting can't reset them." |
-| 0:30 | Rules page: Balanced preset, create profile | "Ten dollars max loss per trade, 5× leverage, thirty a day, and a thirty-minute cooldown after two losses in a row. One transaction stores them onchain." |
+| 0:30 | Rules page: Balanced preset, create profile | "Six risk controls: ten dollars max loss per trade, 5× leverage, thirty a day, a thirty-minute cooldown after two losses in a row, a required stop, and a liquidation buffer. One transaction stores them onchain." |
 | 0:50 | Account: deposit 200 test USDC | Short pause, no talking needed. |
-| 1:00 | Trade, SOL-DEMO, Long, risk $10, stop $147 | "I choose what I can lose. Cluesol sizes the trade and checks it against the real program before I sign. Every rule is green." Open it. |
+| 1:00 | Trade, SOL-DEMO, Long, risk $10, stop $147 | "I choose what I can lose. Cluesol sizes the trade and checks it against the real program before I sign. Every check is green." Open it. |
 | 1:20 | Ubuntu: `pnpm set-price 148.5`, then Close | "The market moves against me. I close for a loss." Show History. |
 | 1:35 | Repeat: `pnpm set-price 150`, open, `pnpm set-price 148.5`, close | "Second loss. Cooldown starts." Show the cooldown timer on the Risk page. |
 | 2:00 | Trade: leverage to 10×, Submit anyway | "This is the revenge trade. The app warns me, but I submit anyway to let the program decide." |

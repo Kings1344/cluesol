@@ -8,16 +8,19 @@ wallet ──signs──▶ open_position(args)
                     ├─ config not paused, market active, price fresh (≤ max_price_age)
                     ├─ slippage guard (acceptable_price)
                     ├─ cluesol_risk::validate_order  ← single source of truth
-                    │     1 cooldown  2 stop present/side  2b take-profit side
-                    │     3 margin > maintenance, leverage ≤ min(policy, market)
-                    │     4 risk ≤ max_loss_per_trade
-                    │     5 realized loss today + open risk + risk ≤ daily limit
-                    │     6 stop at least buffer% beyond liquidation
+                    │     1 order size: non-zero, lot-aligned, ≥ min notional   (order validity)
+                    │     2 losing-streak cooldown not active                   (risk control)
+                    │     3 stop present if required, on the correct side       (risk control)
+                    │     4 take-profit, if set, on the correct side            (order validity)
+                    │     5 margin > maintenance, leverage ≤ min(policy, market) (risk control)
+                    │     6 trade risk ≤ max_loss_per_trade                      (risk control)
+                    │     7 realized loss today < limit, and + open risk + risk ≤ limit (risk control)
+                    │     8 if a stop is set: stop ≥ buffer% of entry beyond liquidation (risk control)
                     ├─ free collateral ≥ margin + fee
                     └─ create Position PDA, lock margin, add open_risk
 ```
 
-The checks above run in a fixed order, so the most important reason gets reported. During a cooldown, a 10x trade reports `CooldownActive`, not `MaxLeverageExceeded`.
+Terminology used everywhere in the app and docs: **6 risk controls** (what the trader sets), stored as **7 policy settings** (the cooldown control has two: `max_consecutive_losses` and `cooldown_secs`), enforced by the **8 ordered checks** in `validate_order` (six for the controls, two for order validity). The checks run in a fixed order, so the most important reason gets reported. During a cooldown, a 10x trade reports `CooldownActive`, not `MaxLeverageExceeded`.
 
 ## Accounts (PDAs)
 
@@ -34,7 +37,7 @@ The checks above run in a fixed order, so the most important reason gets reporte
 ## Anti-bypass measures
 
 - **No reset:** `init` (not `init_if_needed`) on the profile, and there's no close instruction. Reconnecting a wallet or switching frontends doesn't touch on-chain state.
-- **Loosening is time-locked.** `is_loosening` covers higher limits, higher leverage, a shorter cooldown, turning off the stop requirement, and a smaller buffer. Those changes queue behind `config.policy_timelock_secs`. Tightening applies immediately.
+- **Loosening is time-locked.** `is_loosening` covers higher limits, higher leverage, more losses allowed before a cooldown, a shorter cooldown, turning off the stop requirement, and a smaller buffer. Those changes queue behind `config.policy_timelock_secs`. Tightening applies immediately.
 - **Stops only tighten.** `update_stop_loss` rejects any widening, and open risk can only go down.
 - **The engine is the only venue.** Positions and collateral exist only in Cluesol accounts. Withdrawals touch free collateral only.
 - **Closing is always allowed,** including during a cooldown. It reduces risk.

@@ -193,7 +193,7 @@ export default function PolicyPage() {
           <div className="flex items-center justify-between border-b border-ink-800 px-4 py-3">
             <div>
               <h2 className="text-[14px] font-semibold text-ink-100">Risk settings</h2>
-              <p className="text-[11.5px] text-ink-400">Changes take effect when the transaction confirms.</p>
+              <p className="text-[11.5px] text-ink-400">6 risk controls, 7 settings. Tighter values apply when the transaction confirms; looser ones wait for the timelock.</p>
             </div>
             <span className={cn("rounded-full border px-2.5 py-0.5 text-[11px] font-medium", profile ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-glow" : "border-ink-700 text-ink-400")}>
               {profile ? "Enforced on-chain" : "Not created"}
@@ -204,8 +204,8 @@ export default function PolicyPage() {
               <BoxInput id="maxLoss" label="Maximum loss per trade" help="Move to your stop plus fees and slippage. Bigger orders are refused." prefix="$" value={form.maxLoss} onChange={set("maxLoss")} />
               <BoxInput id="maxLev" label="Maximum leverage" help="Size divided by margin. Refused above this even when the risk is small." suffix="×" value={form.maxLev} onChange={set("maxLev")} />
             </Group>
-            <Group title="Daily limits">
-              <BoxInput id="daily" label="Daily loss limit" help="Today's realized losses plus risk in open positions. Resets at 00:00 UTC." prefix="$" value={form.daily} onChange={set("daily")} />
+            <Group title="Daily loss limit">
+              <BoxInput id="daily" label="Daily loss limit" help="Today's realized losses plus open risk plus the new trade must fit. Resets at 00:00 UTC." prefix="$" value={form.daily} onChange={set("daily")} />
               <div className="rounded-md border border-ink-800 bg-ink-850/50 px-3 py-2 text-[11.5px] text-ink-400">
                 With these values you can take about{" "}
                 <span className="num text-ink-100">
@@ -214,11 +214,11 @@ export default function PolicyPage() {
                 full-size losses before the day locks.
               </div>
             </Group>
-            <Group title="Streak protection">
+            <Group title="Losing-streak cooldown">
               <BoxInput id="maxConsec" label="Losing trades before cooldown" help="Losses in a row that start the cooldown. A win resets the count." suffix="trades" value={form.maxConsec} onChange={set("maxConsec")} />
               <BoxInput id="cooldown" label="Cooldown duration" help="New trades are blocked this long. Closing and withdrawing still work." suffix="min" value={form.cooldownMin} onChange={set("cooldownMin")} />
             </Group>
-            <Group title="Position safety">
+            <Group title="Stop-loss and liquidation buffer">
               <div>
                 <div className="flex items-center justify-between gap-4 rounded-md border border-ink-700 bg-ink-850 px-3 py-2.5">
                   <div>
@@ -229,7 +229,7 @@ export default function PolicyPage() {
                 </div>
                 <p className="mt-1.5 text-[11.5px] leading-snug text-ink-400">Refuse any order without a stop on the correct side of entry.</p>
               </div>
-              <BoxInput id="buffer" label="Liquidation safety buffer" help="Minimum gap between your stop and liquidation, as a share of entry." suffix="% of entry" value={form.bufferPct} onChange={set("bufferPct")} />
+              <BoxInput id="buffer" label="Liquidation buffer" help="Minimum gap between your stop and liquidation, as a share of entry. Checked whenever an order has a stop." suffix="% of entry" value={form.bufferPct} onChange={set("bufferPct")} />
             </Group>
           </div>
 

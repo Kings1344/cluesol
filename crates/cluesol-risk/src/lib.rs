@@ -343,6 +343,10 @@ pub fn record_close(
 
 /// Validates an order against market rules and the user's policy, in a fixed
 /// order so the most important reason is reported first. Does not mutate state.
+///
+/// The 8 ordered checks: 1 order size, 2 cooldown, 3 stop-loss, 4 take-profit side,
+/// 5 margin and leverage, 6 max loss per trade, 7 daily loss, 8 liquidation buffer.
+/// Checks 2, 3, 5, 6, 7 and 8 enforce the six risk controls; 1 and 4 check order validity.
 pub fn validate_order(
     m: &MarketParams,
     p: &Policy,
