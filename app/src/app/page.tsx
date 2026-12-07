@@ -37,7 +37,7 @@ function RefusedTicket() {
             <div className="flex items-center gap-2.5">
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#9945ff] to-[#14f195] text-[11px] font-black text-white">S</span>
               <div>
-                <div className="text-[15px] font-bold leading-none text-carbon">SOL-PERP</div>
+                <div className="text-[15px] font-bold leading-none text-carbon">SOL-DEMO</div>
                 <div className="num mt-1 text-[11px] text-carbon/60">Mark $150.00</div>
               </div>
             </div>
@@ -113,37 +113,6 @@ function StreakCard() {
         <span className="h-2 flex-1 rounded-full bg-loss" />
       </div>
       <p className="mt-2.5 text-[11.5px] leading-snug text-ink-400">New trades are blocked until the cooldown ends.</p>
-    </div>
-  );
-}
-
-/** Ticket in the middle, the rules it broke on the left, the streak that tripped it on the right, joined by dashed arcs. */
-function HeroStage() {
-  return (
-    <div className="relative mx-auto mt-14 max-w-[1040px] text-left md:mt-16">
-      <svg aria-hidden viewBox="0 0 1040 520" className="pointer-events-none absolute inset-0 hidden h-full w-full md:block" fill="none" preserveAspectRatio="none">
-        <path d="M200 300 C 260 140, 380 90, 470 110" style={{ stroke: "var(--color-ink-600)" }} strokeDasharray="4 6" strokeWidth="1.2" />
-        <path d="M840 330 C 800 190, 700 120, 580 120" style={{ stroke: "var(--color-ink-600)" }} strokeDasharray="4 6" strokeWidth="1.2" />
-        <circle cx="470" cy="110" r="5" style={{ fill: "var(--color-loss)" }} />
-        <circle cx="580" cy="120" r="5" style={{ fill: "var(--color-loss)" }} />
-      </svg>
-      <div className="relative grid items-center gap-6 md:grid-cols-[1fr_420px_1fr]">
-        <div className="float-fast order-2 flex justify-center md:order-1 md:justify-end md:pt-40">
-          <div className="md:-rotate-[5deg]">
-            <RulesCard />
-          </div>
-        </div>
-        <div className="order-1 md:order-2">
-          <div className="relative">
-            <RefusedTicket />
-          </div>
-        </div>
-        <div className="float-slow order-3 flex justify-center md:justify-start md:pt-56">
-          <div className="md:rotate-[5deg]">
-            <StreakCard />
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
@@ -294,115 +263,254 @@ const CHECKS: { name: string; codes: string; control: boolean }[] = [
   { name: "Liquidation buffer", codes: "6011", control: true },
 ];
 
+/* -------------------------------------------------------- product mockups */
+
+/** The order panel, sized by risk. Numbers from the risk engine: 3.03 SOL at $150, stop $147, 5× → risk $9.99, liq $127.50. */
+function OrderMock() {
+  return (
+    <div className="w-full max-w-[340px] rounded-2xl border border-white/70 bg-white/95 p-5 text-left text-[#18181b] shadow-[0_30px_60px_-30px_rgba(40,20,0,0.45)]">
+      <div className="flex items-center justify-between">
+        <span className="serif text-[20px]">New order</span>
+        <span className="rounded-full bg-[#18181b] px-2.5 py-0.5 text-[11px] font-medium text-white">SOL-DEMO</span>
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-2 text-[12px]">
+        <span className="rounded-lg border border-emerald-600/50 bg-emerald-50 py-2 text-center font-semibold text-emerald-700">Buy / Long</span>
+        <span className="rounded-lg border border-zinc-200 py-2 text-center text-zinc-400">Sell / Short</span>
+      </div>
+      {[
+        ["I'm willing to lose", "$10.00"],
+        ["Stop-loss", "$147.00"],
+      ].map(([k, v]) => (
+        <div key={k} className="mt-3">
+          <div className="text-[11.5px] text-zinc-500">{k}</div>
+          <div className="num mt-1 rounded-lg border border-zinc-200 px-3 py-2 text-[14px] font-medium">{v}</div>
+        </div>
+      ))}
+      <dl className="mt-4 space-y-1.5 border-t border-zinc-100 pt-3 text-[12px]">
+        {[
+          ["Position size", "3.03 SOL"],
+          ["Leverage", "5×"],
+          ["Max loss incl. fees", "$9.99"],
+          ["Liquidation", "$127.50"],
+        ].map(([k, v]) => (
+          <div key={k} className="flex justify-between">
+            <dt className="text-zinc-500">{k}</dt>
+            <dd className="num font-medium">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+function ChecksMock() {
+  return (
+    <div className="w-full max-w-[340px] rounded-2xl border border-white/70 bg-white/95 p-5 text-left text-[#18181b] shadow-[0_30px_60px_-30px_rgba(0,30,60,0.45)]">
+      <div className="flex items-center justify-between">
+        <span className="serif text-[20px]">Pre-trade check</span>
+        <span className="text-[11px] text-zinc-500">simulated onchain</span>
+      </div>
+      <ul className="mt-4 space-y-2 text-[12.5px]">
+        {["Losing-streak cooldown", "Stop-loss requirement", "Maximum leverage", "Max loss per trade", "Daily loss limit", "Liquidation buffer"].map((c) => (
+          <li key={c} className="flex items-center gap-2.5 rounded-lg bg-zinc-50 px-3 py-2">
+            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-[9px] font-bold text-white">✓</span>
+            {c}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 rounded-xl bg-[#18181b] py-2.5 text-center text-[13px] font-semibold text-white">Place long order</div>
+    </div>
+  );
+}
+
+function RefusedMock() {
+  return (
+    <div className="w-full max-w-[340px] rounded-2xl border border-white/70 bg-white/95 p-5 text-left text-[#18181b] shadow-[0_30px_60px_-30px_rgba(60,10,0,0.5)]">
+      <div className="flex items-center gap-2 text-[12px] text-zinc-500">
+        <span className="h-2 w-2 rounded-full bg-[#d64550]" /> Cluesol program <span>· just now</span>
+      </div>
+      <div className="serif mt-2 text-[24px] leading-tight">Order refused.</div>
+      <p className="mt-1 text-[12.5px] text-zinc-600">Two losses in a row started a 30-minute cooldown. 29 minutes left.</p>
+      <dl className="mt-4 overflow-hidden rounded-xl border border-zinc-200 text-[12.5px]">
+        {[
+          ["Market", "SOL-DEMO, Long"],
+          ["Leverage", "10×"],
+          ["Error", "6002 CooldownActive"],
+        ].map(([k, v], i) => (
+          <div key={k} className={`flex justify-between px-3 py-2.5 ${i === 2 ? "bg-zinc-50 font-semibold" : "border-b border-zinc-200"}`}>
+            <dt className="text-zinc-500">{k}</dt>
+            <dd className={`num ${i === 2 ? "text-[#c93a46]" : ""}`}>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-4 flex justify-end gap-2 text-[12.5px]">
+        <span className="rounded-full border border-zinc-200 px-3.5 py-1.5">History</span>
+        <span className="rounded-full bg-[#18181b] px-3.5 py-1.5 font-medium text-white">View on Explorer</span>
+      </div>
+    </div>
+  );
+}
+
+/** Painterly backdrop panel that product cards sit on. */
+function Canvas({ tone = "dawn", className = "", children }: { tone?: "dawn" | "sky" | "ember"; className?: string; children: React.ReactNode }) {
+  return <div className={`canvas canvas-${tone} relative flex items-center justify-center overflow-hidden rounded-[28px] ${className}`}>{children}</div>;
+}
+
+const FAQ: [string, string][] = [
+  ["How is this different from a normal stop-loss?", "A stop-loss limits one trade. Cluesol limits you: how much a trade can lose, how much leverage you use, how much you can lose in a day, and whether you can trade at all after a losing streak. Orders that break those rules are refused by the program."],
+  ["Can I just turn the rules off when I'm frustrated?", "Tighter rules apply as soon as the transaction confirms. Looser rules wait behind a timelock set in the program's config, and your profile can't be closed or re-created, so reconnecting doesn't reset a streak."],
+  ["What actually stops a bad order?", "The Cluesol program on Solana. It runs 8 ordered checks on every order. If one fails, the transaction fails with that check's error code and no position is opened. The website only previews the same checks."],
+  ["Can someone bypass it by calling the program directly?", "No. Positions only exist as Cluesol accounts and collateral sits in a Cluesol vault, so every path to a position goes through the same checks."],
+  ["Is it live? Is my money at risk?", "Cluesol runs on Solana devnet with a test USDC token. Nothing on it is real money."],
+  ["Where do prices come from?", "SOL-PERP follows the live SOL/USD price, posted by a keeper. SOL-DEMO's price is set by a demo operator, so the losing-streak demo can be shown on cue."],
+];
+
 /* --------------------------------------------------------------------- page */
 
 export default function Landing() {
   return (
-    <div className="theme-home min-h-screen overflow-x-clip bg-ink-950 text-ink-100">
-      <div className="hero-glow">
-        <header className="mx-auto flex h-16 max-w-[1200px] items-center gap-3 px-5 pt-2">
+    <div className="theme-home min-h-screen overflow-x-clip bg-ink-900 text-ink-100">
+      <div className="bg-[#18181b] px-4 py-2 text-center text-[12.5px] text-white">
+        <span className="mr-2 rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold text-[#18181b]">NEW</span>
+        Live on Solana devnet. Try the SOL-DEMO market with test USDC.
+      </div>
+
+      <header className="sticky top-0 z-30 border-b border-ink-800/70 bg-ink-900/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-3 px-5">
           <Logo />
-          <nav aria-label="Sections" className="mx-auto hidden items-center gap-0.5 rounded-full border border-ink-800 bg-ink-900/75 p-1 backdrop-blur md:flex">
-            {[
-              ["#how", "How it works"],
-              ["#controls", "Risk controls"],
-              ["#onchain", "Onchain"],
-            ].map(([h, l]) => (
-              <a key={h} href={h} className="rounded-full px-4 py-1.5 text-[13.5px] font-medium text-ink-300 hover:bg-ink-850 hover:text-ink-100">
-                {l}
-              </a>
-            ))}
+          <nav aria-label="Sections" className="mx-auto hidden items-center gap-7 text-[14px] text-ink-300 md:flex">
+            <a href="#product" className="hover:text-ink-100">Product</a>
+            <a href="#controls" className="hover:text-ink-100">Risk controls</a>
+            <a href="#onchain" className="hover:text-ink-100">Onchain</a>
+            <a href="#faq" className="hover:text-ink-100">FAQ</a>
           </nav>
           <div className="ml-auto flex items-center gap-2 md:ml-0">
             <ThemeToggle />
-            <Link href="/connect" className="inline-flex h-10 items-center rounded-full bg-deep px-5 text-[14px] font-semibold text-deep-text hover:opacity-90">
+            <Link href="/connect" className="inline-flex h-10 items-center rounded-xl bg-deep px-4 text-[14px] font-medium text-deep-text hover:opacity-90">
               Launch Cluesol
             </Link>
           </div>
-        </header>
+        </div>
+      </header>
 
-        <section className="mx-auto max-w-[1200px] px-5 pb-20 pt-14 text-center md:pb-28 md:pt-20">
-          <a
-            href={EXPLORER}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-3 font-mono text-[11.5px] tracking-[0.08em] text-ink-400 hover:text-ink-100"
-          >
-            <span className="h-px w-8 bg-ink-600" />
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-            LIVE ON SOLANA DEVNET
-            <span className="h-px w-8 bg-ink-600" />
-          </a>
-          <h1 className="display mx-auto mt-6 text-[clamp(2.5rem,6.6vw,5.4rem)] font-semibold leading-[1] [text-wrap:balance]">
-            <span className="block">Trade with discipline.</span>
-            <span className="hl">Enforced by code.</span>
+      {/* Hero */}
+      <section className="px-3 pt-3 sm:px-4">
+        <div className="mx-auto max-w-[1360px] rounded-[32px] bg-ink-950 px-5 pb-6 pt-16 text-center sm:pt-24">
+          <h1 className="serif mx-auto max-w-[16ch] text-[clamp(2.6rem,6.6vw,5.4rem)] leading-[1.02] tracking-[-0.035em] [text-wrap:balance]">
+            Trade with discipline. Enforced by code.
           </h1>
-          <p className="mx-auto mt-6 max-w-[46ch] text-[17px] leading-relaxed text-ink-300 sm:text-[18px]">
+          <p className="mx-auto mt-6 max-w-[50ch] text-[17px] leading-relaxed text-ink-300 sm:text-[18px]">
             Cluesol turns your personal trading rules into onchain restrictions. Set your limits once. Every trade must obey them.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/connect" className="inline-flex h-12 items-center gap-2.5 rounded-full bg-deep pl-6 pr-2 text-[15px] font-semibold text-deep-text hover:opacity-90">
+            <Link href="/connect" className="inline-flex h-12 items-center rounded-xl bg-deep px-6 text-[15px] font-medium text-deep-text shadow-[0_8px_20px_-8px_rgba(0,0,0,0.5)] hover:opacity-90">
               Launch Cluesol
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-deep-text text-deep" aria-hidden>
-                →
-              </span>
             </Link>
-            <a href="#how" className="inline-flex h-12 items-center rounded-full bg-emerald-500 px-7 text-[15px] font-semibold text-[#06210f] hover:bg-emerald-400">
+            <a href="#product" className="inline-flex h-12 items-center rounded-xl border border-ink-700 bg-ink-900 px-6 text-[15px] font-medium text-ink-100 hover:bg-ink-850">
               How it works
             </a>
           </div>
+          <a href={EXPLORER} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 text-[13px] text-ink-400 hover:text-ink-100">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+            Program <span className="num">{PROGRAM_ID.slice(0, 4)}…{PROGRAM_ID.slice(-4)}</span> deployed on Solana devnet
+          </a>
 
-          <HeroStage />
-
-          <dl className="mx-auto mt-16 grid max-w-[720px] grid-cols-3 divide-x divide-ink-800 rounded-2xl border border-ink-800 bg-ink-900/70 py-5 backdrop-blur">
-            {[
-              ["6", "risk controls you set"],
-              ["8", "checks the program runs on every order"],
-              ["0", "positions opened when one fails"],
-            ].map(([v, l]) => (
-              <div key={l} className="px-3">
-                <dt className="num text-[26px] font-semibold text-ink-100">{v}</dt>
-                <dd className="mx-auto mt-1 max-w-[18ch] text-[12px] leading-snug text-ink-400">{l}</dd>
+          <Canvas tone="dawn" className="mx-auto mt-14 max-w-[1200px] px-4 py-14 sm:px-10 sm:py-20">
+            <div className="relative grid w-full items-center gap-6 text-left md:grid-cols-[1fr_420px_1fr]">
+              <div className="float-fast order-2 flex justify-center md:order-1 md:justify-end md:pt-40">
+                <div className="md:-rotate-[4deg]">
+                  <RulesCard />
+                </div>
               </div>
-            ))}
-          </dl>
-        </section>
-      </div>
+              <div className="order-1 md:order-2">
+                <RefusedTicket />
+              </div>
+              <div className="float-slow order-3 flex justify-center md:justify-start md:pt-56">
+                <div className="md:rotate-[4deg]">
+                  <StreakCard />
+                </div>
+              </div>
+            </div>
+          </Canvas>
 
-      {/* A. How it works */}
-      <section id="how" className="scroll-mt-6 border-t border-ink-800">
-        <div className="mx-auto max-w-[1200px] px-5 py-20 md:py-24">
-          <div className="grid gap-5 md:grid-cols-[1fr_1.3fr] md:items-end">
-            <h2 className="display text-[clamp(2rem,4.4vw,3.4rem)] font-semibold leading-[1.02] [text-wrap:balance]">How Cluesol works</h2>
-            <p className="max-w-[54ch] text-[16px] leading-relaxed text-ink-300">
-              Four steps. The first two happen once. After that, every order you place goes through the same checks, in the website and again in the program.
-            </p>
-          </div>
-          <ol className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map((s, i) => (
-              <li key={s.title} className={`relative rounded-2xl border p-5 ${i === 3 ? "border-loss/30 bg-loss/[0.05]" : "border-ink-800 bg-ink-900"}`}>
-                <span className={`num flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-bold ${i === 3 ? "bg-loss/15 text-loss" : "bg-emerald-500/15 text-emerald-glow"}`}>{i + 1}</span>
-                <h3 className="mt-5 text-[16px] font-semibold leading-snug text-ink-100">{s.title}</h3>
-                <p className="mt-2 text-[13.5px] leading-relaxed text-ink-400">{s.body}</p>
-              </li>
+          <div className="mx-auto mt-8 flex max-w-[900px] flex-wrap items-center justify-center gap-x-10 gap-y-3 text-[15px] font-semibold text-ink-400">
+            <span className="text-[12.5px] font-normal">Built with</span>
+            {["Solana", "Anchor", "Pyth", "Phantom", "Solflare"].map((b) => (
+              <span key={b}>{b}</span>
             ))}
-          </ol>
+          </div>
         </div>
       </section>
 
-      {/* B. Risk controls */}
-      <section id="controls" className="scroll-mt-6 border-t border-ink-800 bg-ink-900/40">
-        <div className="mx-auto max-w-[1200px] px-5 py-20 md:py-24">
-          <h2 className="display text-[clamp(2rem,4.4vw,3.4rem)] max-w-[16ch] font-semibold leading-[1.02] [text-wrap:balance]">Six risk controls between you and a bad trade</h2>
-          <p className="mt-4 max-w-[60ch] text-[16px] leading-relaxed text-ink-300">
+      {/* Meet */}
+      <section id="product" className="scroll-mt-20 px-3 py-20 sm:px-4 md:py-28">
+        <div className="mx-auto max-w-[1200px]">
+          <Canvas tone="sky" className="px-6 py-16 sm:px-14 sm:py-24">
+            <h2 className="serif max-w-[18ch] text-left text-[clamp(2.2rem,5.4vw,4.4rem)] leading-[1.04] tracking-[-0.03em] text-[#18181b]">
+              Meet <span className="inline-flex translate-y-[0.12em] align-baseline">
+                <svg viewBox="0 0 24 24" className="h-[0.9em] w-[0.9em]" aria-hidden>
+                  <rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#111111" />
+                  <path d="M7 12.5l3.2 3.2L17.5 8" fill="none" stroke="#9aefac" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>{" "}
+              Cluesol. The rulebook behind every trade.
+            </h2>
+          </Canvas>
+
+          <div className="mt-16 grid gap-14 md:mt-20">
+            {(
+              [
+                ["Size by risk", "Choose what you can lose. Cluesol does the rest.", "Enter how much you're willing to lose and where your stop goes. Cluesol works out size, margin, leverage and liquidation with the same integer math the program uses.", <OrderMock key="o" />, "dawn"],
+                ["Checked before you sign", "Every rule, simulated against the real program.", "Before you approve anything, the order is simulated against the deployed program. You see which of your six risk controls pass, live, as you type.", <ChecksMock key="c" />, "sky"],
+                ["Refused onchain", "Break a rule, and the trade never happens.", "The program runs its 8 checks again when the order lands. The first one that fails aborts the transaction with a named error, and the refusal is recorded on Solana.", <RefusedMock key="r" />, "ember"],
+              ] as const
+            ).map(([eyebrow, title, body, mock, tone], i) => (
+              <div key={title} className={`grid items-center gap-8 md:grid-cols-2 md:gap-14 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}>
+                <Canvas tone={tone} className="min-h-[440px] p-8">
+                  {mock}
+                </Canvas>
+                <div>
+                  <div className="text-[13px] font-medium text-ink-400">{eyebrow}</div>
+                  <h3 className="serif mt-3 text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.08] tracking-[-0.025em]">{title}</h3>
+                  <p className="mt-4 max-w-[46ch] text-[16px] leading-relaxed text-ink-300">{body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section id="how" className="scroll-mt-20 px-3 sm:px-4">
+        <div className="mx-auto max-w-[1360px] rounded-[32px] bg-ink-950 px-5 py-20 sm:px-10 md:py-24">
+          <div className="mx-auto max-w-[1200px]">
+            <h2 className="serif max-w-[18ch] text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.05] tracking-[-0.03em]">Set it once. It holds every time.</h2>
+            <ol className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {STEPS.map((s, i) => (
+                <li key={s.title} className="rounded-2xl border border-ink-800 bg-ink-900 p-6">
+                  <span className={`num flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-semibold ${i === 3 ? "bg-loss/12 text-loss" : "bg-ink-850 text-ink-100"}`}>{i + 1}</span>
+                  <h3 className="mt-6 text-[16px] font-semibold leading-snug">{s.title}</h3>
+                  <p className="mt-2 text-[14px] leading-relaxed text-ink-400">{s.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      {/* Risk controls */}
+      <section id="controls" className="scroll-mt-20 px-3 py-20 sm:px-4 md:py-28">
+        <div className="mx-auto max-w-[1200px]">
+          <h2 className="serif max-w-[20ch] text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.05] tracking-[-0.03em]">Six risk controls between you and a bad trade.</h2>
+          <p className="mt-5 max-w-[62ch] text-[16px] leading-relaxed text-ink-300">
             You set them once, as seven settings in your profile (the cooldown has two: streak length and duration). Each control is enforced by a check in the program with its own error code. The figures use the Balanced preset: $10 per trade, 5× leverage, $30 a day, 30 minutes after two losses.
           </p>
           <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {CONTROLS.map((c) => (
-              <article key={c.title} className="flex flex-col rounded-2xl border border-ink-800 bg-ink-900 p-5 transition-colors hover:border-ink-700">
-                <div className="flex min-h-[78px] flex-col justify-center rounded-xl border border-ink-800 bg-ink-950/60 p-4">{c.visual}</div>
-                <h3 className="mt-5 text-[16px] font-semibold text-ink-100">{c.title}</h3>
-                <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-ink-400">{c.body}</p>
+              <article key={c.title} className="flex flex-col rounded-2xl border border-ink-800 bg-ink-900 p-6">
+                <div className="flex min-h-[78px] flex-col justify-center rounded-xl bg-ink-950 p-4">{c.visual}</div>
+                <h3 className="mt-6 text-[16px] font-semibold">{c.title}</h3>
+                <p className="mt-2 flex-1 text-[14px] leading-relaxed text-ink-400">{c.body}</p>
                 <div className="num mt-4 text-[11.5px] text-ink-400">
                   Refused with <span className="text-loss">{c.code}</span>
                 </div>
@@ -412,107 +520,114 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* C. Onchain enforcement */}
-      <section id="onchain" className="scroll-mt-6 border-t border-ink-800">
-        <div className="mx-auto grid max-w-[1200px] gap-12 px-5 py-20 md:py-24 lg:grid-cols-[1fr_1.05fr] lg:items-start">
-          <div>
-            <h2 className="display text-[clamp(2rem,4.4vw,3.4rem)] font-semibold leading-[1.02] [text-wrap:balance]">The website previews. The program decides.</h2>
-            <p className="mt-5 max-w-[52ch] text-[16px] leading-relaxed text-ink-300">
-              Opening a position is a Solana transaction to the Cluesol program. Before any position account is created, it runs 8 checks against your stored profile: one for each of your six risk controls, plus two that make sure the order itself is valid. Calling
-              the program directly or from another app goes through the same checks.
-            </p>
-            <ul className="mt-8 space-y-4">
-              {[
-                ["One profile per wallet", "Your rules, losing streak, cooldown timer and daily loss sit in an account derived from your wallet. It can't be closed or re-created, so reconnecting never resets them."],
-                ["Tighten now, loosen later", "Stricter rules apply as soon as the transaction confirms. Looser rules are queued behind a timelock set in the program's config, so you can't raise limits mid-tilt."],
-                ["Refusals leave a record", "With recording on, a refused order lands on-chain as a failed transaction with its error, so it shows in your history and on Explorer."],
-                ["Stops run at the onchain price", "A keeper executes stop-loss and take-profit triggers at the price stored in the market account. Gaps and delays can still lose more than planned."],
-              ].map(([t, b]) => (
-                <li key={t} className="flex gap-3.5">
-                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
-                  <div>
-                    <div className="text-[15px] font-semibold text-ink-100">{t}</div>
-                    <p className="mt-1 text-[13.5px] leading-relaxed text-ink-400">{b}</p>
+      {/* Onchain */}
+      <section id="onchain" className="scroll-mt-20 px-3 sm:px-4">
+        <div className="mx-auto max-w-[1360px] rounded-[32px] bg-ink-950 px-5 py-20 sm:px-10 md:py-24">
+          <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-[1fr_1.05fr] lg:items-start">
+            <div>
+              <h2 className="serif text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.05] tracking-[-0.03em]">The website previews. The program decides.</h2>
+              <p className="mt-5 max-w-[52ch] text-[16px] leading-relaxed text-ink-300">
+                Opening a position is a Solana transaction to the Cluesol program. Before any position account is created, it runs 8 checks against your stored profile: one for each of your six risk controls, plus two that make sure the order itself is valid.
+              </p>
+              <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                {[
+                  ["One profile per wallet", "Rules, streak, cooldown and daily loss live in an account derived from your wallet. It can't be closed or re-created."],
+                  ["Tighten now, loosen later", "Stricter rules apply immediately. Looser rules wait behind a timelock, so you can't raise limits mid-tilt."],
+                  ["Refusals leave a record", "With recording on, a refused order lands onchain as a failed transaction with its error code."],
+                  ["Stops at the onchain price", "A keeper executes stop-loss and take-profit at the stored market price. Gaps can still lose more than planned."],
+                ].map(([t, b]) => (
+                  <div key={t} className="rounded-2xl border border-ink-800 bg-ink-900 p-5">
+                    <div className="text-[15px] font-semibold">{t}</div>
+                    <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-400">{b}</p>
                   </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="rounded-2xl border border-ink-800 bg-ink-900 p-5 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[13px] font-semibold text-ink-100">What happens when you press Place order</span>
-              <a href={EXPLORER} target="_blank" rel="noreferrer" className="num text-[11.5px] text-ink-400 underline decoration-ink-600 underline-offset-4 hover:text-ink-100">
-                {PROGRAM_ID.slice(0, 6)}…{PROGRAM_ID.slice(-6)}
-              </a>
+                ))}
+              </div>
             </div>
-            <ol className="mt-5 space-y-0">
-              <li className="flex gap-3 border-l border-ink-700 pb-4 pl-4">
-                <div>
-                  <div className="text-[13px] font-medium text-ink-100">Website simulates the order</div>
-                  <p className="text-[12.5px] text-ink-400">validate_trade runs the same 8 checks against the deployed program before you sign. Nothing changes onchain.</p>
-                </div>
-              </li>
-              <li className="flex gap-3 border-l border-ink-700 pb-4 pl-4">
-                <div>
-                  <div className="text-[13px] font-medium text-ink-100">You sign open_position</div>
-                  <p className="text-[12.5px] text-ink-400">
-                    First, protocol guards: trading not paused, market active, price fresh, and your slippage limit if you set one. Then the 8 checks, in this order:
-                  </p>
-                  <ol className="mt-3 grid gap-1.5 sm:grid-cols-2">
-                    {CHECKS.map((c, i) => (
-                      <li key={c.name} className="flex items-center gap-2 rounded-md border border-ink-800 bg-ink-950/60 px-2.5 py-1.5 text-[12px] text-ink-300">
-                        <span className="num w-4 text-ink-400">{i + 1}</span>
-                        <span className="min-w-0 flex-1">
-                          {c.name}
-                          {!c.control && <span className="text-ink-400"> (order validity)</span>}
-                        </span>
-                        <span className="num shrink-0 text-[11px] text-ink-400">{c.codes}</span>
-                      </li>
-                    ))}
-                  </ol>
-                  <p className="mt-2.5 text-[12px] text-ink-400">Last, your free collateral must cover margin plus the opening fee.</p>
-                </div>
-              </li>
-              <li className="grid gap-2 pl-4 sm:grid-cols-2">
-                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.06] p-3">
+
+            <div className="rounded-2xl border border-ink-800 bg-ink-900 p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[14px] font-semibold">What happens when you press Place order</span>
+                <a href={EXPLORER} target="_blank" rel="noreferrer" className="num text-[11.5px] text-ink-400 underline decoration-ink-600 underline-offset-4 hover:text-ink-100">
+                  {PROGRAM_ID.slice(0, 6)}…{PROGRAM_ID.slice(-6)}
+                </a>
+              </div>
+              <p className="mt-4 text-[12.5px] text-ink-400">validate_trade runs the same checks before you sign. Then open_position checks protocol guards (not paused, market active, price fresh, your slippage limit), then these 8, in order:</p>
+              <ol className="mt-3 grid gap-1.5 sm:grid-cols-2">
+                {CHECKS.map((c, i) => (
+                  <li key={c.name} className="flex items-center gap-2 rounded-lg border border-ink-800 bg-ink-950 px-2.5 py-1.5 text-[12px] text-ink-300">
+                    <span className="num w-4 text-ink-400">{i + 1}</span>
+                    <span className="min-w-0 flex-1">
+                      {c.name}
+                      {!c.control && <span className="text-ink-400"> (order validity)</span>}
+                    </span>
+                    <span className="num shrink-0 text-[11px] text-ink-400">{c.codes}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-3 text-[12px] text-ink-400">Last, your free collateral must cover margin plus the opening fee.</p>
+              <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                <div className="rounded-xl border border-emerald-600/30 bg-emerald-500/10 p-3">
                   <div className="text-[12.5px] font-semibold text-emerald-glow">All pass</div>
-                  <p className="mt-1 text-[12px] leading-snug text-ink-400">Position opens against the house pool and its risk counts toward today&apos;s limit.</p>
+                  <p className="mt-1 text-[12px] leading-snug text-ink-400">Position opens and its risk counts toward today&apos;s limit.</p>
                 </div>
                 <div className="rounded-xl border border-loss/30 bg-loss/[0.06] p-3">
                   <div className="text-[12.5px] font-semibold text-loss">First failure</div>
                   <p className="mt-1 text-[12px] leading-snug text-ink-400">The transaction fails with that check&apos;s error code. No position, no margin taken.</p>
                 </div>
-              </li>
-            </ol>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* D. Final CTA */}
-      <section className="px-5 pb-20">
-        <div className="cta-glow mx-auto max-w-[1200px] overflow-hidden rounded-3xl border border-ink-800 px-6 py-14 text-center sm:px-12 sm:py-20">
-          <h2 className="display text-[clamp(2rem,4.4vw,3.4rem)] mx-auto max-w-[18ch] font-semibold leading-[1.02] [text-wrap:balance]">Write your rules down. Let the chain hold you to them.</h2>
-          <p className="mx-auto mt-5 max-w-[48ch] text-[16px] leading-relaxed text-ink-300">
-            Connect a wallet, pick a preset, and your first rule-checked trade is a few clicks away. Devnet only, with test USDC.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/connect" className="inline-flex h-12 items-center rounded-full bg-deep px-7 text-[15px] font-semibold text-deep-text hover:opacity-90">
-              Launch Cluesol
-            </Link>
-            <Link href="/policy" className="inline-flex h-12 items-center rounded-full border border-ink-600 bg-ink-950/40 px-7 text-[15px] font-semibold text-ink-100 hover:bg-ink-850">
-              Set your trading rules
-            </Link>
+      {/* FAQ */}
+      <section id="faq" className="scroll-mt-20 px-3 py-20 sm:px-4 md:py-28">
+        <div className="mx-auto grid max-w-[1200px] gap-10 md:grid-cols-[0.8fr_1.2fr]">
+          <h2 className="serif text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.05] tracking-[-0.03em]">You have questions. Here are straight answers.</h2>
+          <div className="divide-y divide-ink-800 border-y border-ink-800">
+            {FAQ.map(([q, a]) => (
+              <details key={q} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[16px] font-medium">
+                  {q}
+                  <span className="text-[20px] leading-none text-ink-400 transition-transform group-open:rotate-45" aria-hidden>
+                    +
+                  </span>
+                </summary>
+                <p className="mt-3 max-w-[60ch] text-[14.5px] leading-relaxed text-ink-400">{a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
 
-      <footer className="border-t border-ink-800">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-5 py-8 md:flex-row md:items-start md:justify-between">
+      {/* Final CTA */}
+      <section className="px-3 pb-4 sm:px-4">
+        <div className="mx-auto max-w-[1360px] overflow-hidden rounded-[32px] bg-ink-950 px-6 pt-16 sm:px-14 sm:pt-20">
+          <div className="mx-auto grid max-w-[1200px] items-end gap-10 md:grid-cols-2">
+            <div className="pb-16">
+              <h2 className="serif max-w-[16ch] text-[clamp(2.2rem,5vw,4rem)] leading-[1.04] tracking-[-0.03em]">Write your rules down. Let the chain hold you to them.</h2>
+              <p className="mt-5 max-w-[44ch] text-[16px] leading-relaxed text-ink-300">Connect a wallet, pick a preset, and your first rule-checked trade is a few clicks away. Devnet only, with test USDC.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href="/connect" className="inline-flex h-12 items-center rounded-xl bg-deep px-6 text-[15px] font-medium text-deep-text hover:opacity-90">
+                  Launch Cluesol
+                </Link>
+                <Link href="/policy" className="inline-flex h-12 items-center rounded-xl border border-ink-700 bg-ink-900 px-6 text-[15px] font-medium hover:bg-ink-850">
+                  Set your trading rules
+                </Link>
+              </div>
+            </div>
+            <Canvas tone="ember" className="min-h-[380px] rounded-b-none p-8">
+              <RefusedMock />
+            </Canvas>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-5 py-10 md:flex-row md:items-start md:justify-between">
           <Logo />
           <p className="max-w-[70ch] text-[12.5px] leading-relaxed text-ink-400">
-            Devnet MVP with test USDC. Trades settle against a house pool in Cluesol&apos;s own engine, not an external perp exchange. Stop-losses are triggers executed by a
-            keeper at the onchain price, so gaps and delays can lose more than planned.
+            Devnet MVP with test USDC. Trades settle against a house pool in Cluesol&apos;s own engine, not an external perp exchange. Stop-losses are triggers executed by a keeper at the onchain price, so gaps and delays can lose more than planned.
           </p>
         </div>
       </footer>
