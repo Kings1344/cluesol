@@ -15,6 +15,7 @@ import {
 } from "lightweight-charts";
 import { fetchPythCandles, fetchHermesPrice, type Candle } from "@cluesol/sdk";
 import { cn } from "@/lib/utils";
+import { cssVar, useTheme } from "@/lib/theme";
 
 const RESOLUTIONS = [
   { label: "1m", min: 1, hours: 6 },
@@ -24,8 +25,21 @@ const RESOLUTIONS = [
   { label: "4h", min: 240, hours: 24 * 40 },
 ];
 
-const UP = "#22c38e";
-const DOWN = "#e5535f";
+const palette = () => ({
+  up: cssVar("--color-up") || "#16a36a",
+  down: cssVar("--color-down") || "#d64550",
+  text: cssVar("--color-ink-400") || "#76746c",
+  grid: cssVar("--color-ink-800") || "#e6e4dd",
+  border: cssVar("--color-ink-700") || "#d8d5cc",
+  cross: cssVar("--color-ink-600") || "#c2bfb4",
+  label: cssVar("--color-ink-300") || "#4a4943",
+  warn: cssVar("--color-warn") || "#a96500",
+});
+const alpha = (hex: string, a: number) => {
+  const h = hex.replace("#", "");
+  if (h.length !== 6) return hex;
+  return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`;
+};
 
 interface Props {
   /** on-chain execution price (micro-USD) */
@@ -49,34 +63,36 @@ export function PriceChart({ onchainPrice, stopPrice, takeProfitPrice, liqPrice 
   const [hover, setHover] = useState<Ohlc | null>(null);
   const [showVol, setShowVol] = useState(true);
   const [hasVol, setHasVol] = useState(false);
+  const [theme] = useTheme();
 
   useEffect(() => {
     if (!el.current) return;
+    const P = palette();
     const c = createChart(el.current, {
       autoSize: true,
       layout: {
         background: { type: ColorType.Solid, color: "transparent" },
-        textColor: "#74878f",
+        textColor: P.text,
         fontSize: 11,
         fontFamily: "JetBrains Mono, ui-monospace, monospace",
         attributionLogo: false,
       },
-      grid: { vertLines: { color: "rgba(44,63,71,0.35)" }, horzLines: { color: "rgba(44,63,71,0.35)" } },
-      rightPriceScale: { borderColor: "#1f2f36", scaleMargins: { top: 0.08, bottom: 0.22 } },
-      timeScale: { borderColor: "#1f2f36", timeVisible: true, secondsVisible: false, rightOffset: 6, barSpacing: 8 },
+      grid: { vertLines: { color: P.grid }, horzLines: { color: P.grid } },
+      rightPriceScale: { borderColor: P.border, scaleMargins: { top: 0.08, bottom: 0.22 } },
+      timeScale: { borderColor: P.border, timeVisible: true, secondsVisible: false, rightOffset: 6, barSpacing: 8 },
       crosshair: {
         mode: CrosshairMode.Normal,
-        vertLine: { color: "#4a626c", style: LineStyle.Dashed, labelBackgroundColor: "#1f2f36" },
-        horzLine: { color: "#4a626c", style: LineStyle.Dashed, labelBackgroundColor: "#1f2f36" },
+        vertLine: { color: P.cross, style: LineStyle.Dashed, labelBackgroundColor: P.label },
+        horzLine: { color: P.cross, style: LineStyle.Dashed, labelBackgroundColor: P.label },
       },
     });
     series.current = c.addSeries(CandlestickSeries, {
-      upColor: UP,
-      downColor: DOWN,
+      upColor: P.up,
+      downColor: P.down,
       borderVisible: false,
-      wickUpColor: UP,
-      wickDownColor: DOWN,
-      priceLineColor: "#4a626c",
+      wickUpColor: P.up,
+      wickDownColor: P.down,
+      priceLineColor: P.cross,
     });
     vol.current = c.addSeries(HistogramSeries, { priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
     c.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
@@ -98,6 +114,27 @@ export function PriceChart({ onchainPrice, stopPrice, takeProfitPrice, liqPrice 
     vol.current?.applyOptions({ visible: showVol });
   }, [showVol]);
 
+  // Re-skin the canvas when the theme changes.
+  useEffect(() => {
+    const c = chart.current;
+    if (!c) return;
+    const P = palette();
+    c.applyOptions({
+      layout: { textColor: P.text },
+      grid: { vertLines: { color: P.grid }, horzLines: { color: P.grid } },
+      rightPriceScale: { borderColor: P.border },
+      timeScale: { borderColor: P.border },
+      crosshair: { vertLine: { color: P.cross, labelBackgroundColor: P.label }, horzLine: { color: P.cross, labelBackgroundColor: P.label } },
+    });
+    series.current?.applyOptions({ upColor: P.up, downColor: P.down, wickUpColor: P.up, wickDownColor: P.down, priceLineColor: P.cross });
+    const data = series.current?.data() as unknown as (Ohlc & { time: UTCTimestamp })[] | undefined;
+    const v = vol.current?.data() as unknown as { time: UTCTimestamp; value: number }[] | undefined;
+    if (data && v && v.length) {
+      const dir = new Map(data.map((d) => [d.time, d.close >= d.open]));
+      vol.current?.setData(v.map((x) => ({ time: x.time, value: x.value, color: alpha(dir.get(x.time) ? P.up : P.down, 0.35) })));
+    }
+  }, [theme]);
+
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
@@ -109,7 +146,7 @@ export function PriceChart({ onchainPrice, stopPrice, takeProfitPrice, liqPrice 
         const withVol = candles.some((k) => k.volume != null);
         setHasVol(withVol);
         vol.current?.setData(
-          withVol ? candles.map((k) => ({ time: k.time as UTCTimestamp, value: k.volume ?? 0, color: k.close >= k.open ? "rgba(34,195,142,0.35)" : "rgba(229,83,95,0.35)" })) : [],
+          withVol ? candles.map((k) => ({ time: k.time as UTCTimestamp, value: k.volume ?? 0, color: alpha(k.close >= k.open ? palette().up : palette().down, 0.35) })) : [],
         );
         const l = candles.at(-1);
         setLegend(l ?? null);
@@ -153,11 +190,12 @@ export function PriceChart({ onchainPrice, stopPrice, takeProfitPrice, liqPrice 
       if (!p || p <= 0n) return;
       lines.current.push(s.createPriceLine({ price: Number(p) / 1e6, color, lineWidth: 1, lineStyle: style, axisLabelVisible: true, title }));
     };
-    add(onchainPrice, "on-chain", "#9fb0b7", LineStyle.Solid);
-    add(stopPrice, "stop", DOWN);
-    add(takeProfitPrice, "target", UP);
-    add(liqPrice, "liq", "#f5a524", LineStyle.Dotted);
-  }, [onchainPrice, stopPrice, takeProfitPrice, liqPrice, status]);
+    const P = palette();
+    add(onchainPrice, "on-chain", P.label, LineStyle.Solid);
+    add(stopPrice, "stop", P.down);
+    add(takeProfitPrice, "target", P.up);
+    add(liqPrice, "liq", P.warn, LineStyle.Dotted);
+  }, [onchainPrice, stopPrice, takeProfitPrice, liqPrice, status, theme]);
 
   const o = hover ?? legend;
   const up = o ? o.close >= o.open : true;

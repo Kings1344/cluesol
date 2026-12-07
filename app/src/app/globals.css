@@ -1,7 +1,38 @@
 @import "tailwindcss";
 
-/* Cluesol: institutional dark terminal. Charcoal surfaces, emerald for permitted, red for rejected, amber for warnings. */
+/* Cluesol themes. Light (default): warm paper surfaces, mint for permitted, red for refused.
+   Dark: the charcoal terminal. Tailwind utilities read these variables, so one switch re-skins every page. */
 @theme {
+  --color-ink-950: #f6f5f1;
+  --color-ink-900: #ffffff;
+  --color-ink-850: #f1f0eb;
+  --color-ink-800: #e6e4dd;
+  --color-ink-700: #d8d5cc;
+  --color-ink-600: #c2bfb4;
+  --color-ink-400: #76746c;
+  --color-ink-300: #4a4943;
+  --color-ink-100: #111111;
+  --color-emerald-400: #86e69c;
+  --color-emerald-500: #9aefac;
+  --color-emerald-600: #2f9e5f;
+  --color-emerald-glow: #0e7a4c;
+  --color-loss: #c93a46;
+  --color-warn: #a96500;
+  --color-up: #16a36a;
+  --color-down: #d64550;
+  --color-deep: #111111;
+  --color-deep-text: #ffffff;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-canary: #f4e04d;
+  --color-canary-deep: #e2c92b;
+  --color-paper: #fbf6dc;
+  --color-carbon: #2f4bb8;
+  --color-stamp: #d7263d;
+  --font-hand: "Caveat", "Segoe Print", cursive;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root[data-theme="dark"] {
   --color-ink-950: #091013;
   --color-ink-900: #0d161a;
   --color-ink-850: #111c21;
@@ -11,17 +42,39 @@
   --color-ink-400: #74878f;
   --color-ink-300: #9fb0b7;
   --color-ink-100: #e4ecee;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
   --color-emerald-glow: #34d399;
   --color-loss: #e5535f;
   --color-warn: #f5a524;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --color-canary: #f4e04d;
-  --color-canary-deep: #e2c92b;
-  --color-paper: #fbf6dc;
-  --color-carbon: #2f4bb8;
-  --color-stamp: #d7263d;
-  --font-hand: "Caveat", "Segoe Print", cursive;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-up: #22c38e;
+  --color-down: #e5535f;
+  --color-deep: #e4ecee;
+  --color-deep-text: #091013;
+  color-scheme: dark;
+}
+:root {
+  color-scheme: light;
+  --color-ink-950: #f6f5f1;
+  --color-ink-900: #ffffff;
+  --color-ink-850: #f1f0eb;
+  --color-ink-800: #e6e4dd;
+  --color-ink-700: #d8d5cc;
+  --color-ink-600: #c2bfb4;
+  --color-ink-400: #76746c;
+  --color-ink-300: #4a4943;
+  --color-ink-100: #111111;
+  --color-emerald-400: #86e69c;
+  --color-emerald-500: #9aefac;
+  --color-emerald-600: #2f9e5f;
+  --color-emerald-glow: #0e7a4c;
+  --color-loss: #c93a46;
+  --color-warn: #a96500;
+  --color-up: #16a36a;
+  --color-down: #d64550;
+  --color-deep: #111111;
+  --color-deep-text: #ffffff;
 }
 
 html,
@@ -56,7 +109,7 @@ input[type="range"].lev {
   width: 100%;
   height: 4px;
   border-radius: 999px;
-  background: var(--track, #252b31);
+  background: var(--track, var(--color-ink-700));
   outline: none;
 }
 input[type="range"].lev::-webkit-slider-thumb {
@@ -64,16 +117,16 @@ input[type="range"].lev::-webkit-slider-thumb {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #e7ebee;
-  border: 3px solid #10b981;
+  background: var(--color-ink-900);
+  border: 3px solid var(--color-emerald-600);
   cursor: pointer;
 }
 input[type="range"].lev::-moz-range-thumb {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #e7ebee;
-  border: 3px solid #10b981;
+  background: var(--color-ink-900);
+  border: 3px solid var(--color-emerald-600);
   cursor: pointer;
 }
 
@@ -98,10 +151,10 @@ input[type="range"].lev::-moz-range-thumb {
 }
 
 .wallet-adapter-button-trigger {
-  background: #10b981 !important;
-  color: #04120c !important;
+  background: var(--color-deep) !important;
+  color: var(--color-deep-text) !important;
   height: 34px !important;
-  border-radius: 8px !important;
+  border-radius: 999px !important;
   font-family: var(--font-sans) !important;
   font-size: 13px !important;
   font-weight: 600 !important;
@@ -218,13 +271,42 @@ input[type="number"]::-webkit-inner-spin-button {
 .theme-home .condensed {
   font-family: "Archivo", var(--font-sans);
 }
+.theme-home .display {
+  font-family: var(--font-sans);
+  letter-spacing: -0.04em;
+}
+/* PickProof-style highlighter under a key phrase */
+.hl {
+  background-image: linear-gradient(transparent 68%, color-mix(in srgb, var(--color-emerald-500) 70%, transparent) 68%, color-mix(in srgb, var(--color-emerald-500) 70%, transparent) 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 0 0.06em;
+}
+:root[data-theme="dark"] .hl {
+  background-image: none;
+  color: var(--color-emerald-400);
+}
+/* Monex-style lime-to-mint wash at the top of the page */
 .hero-glow {
   background:
-    radial-gradient(60% 55% at 85% 20%, rgba(16, 185, 129, 0.16), transparent 70%),
-    radial-gradient(40% 40% at 10% 0%, rgba(52, 211, 153, 0.06), transparent 70%),
-    linear-gradient(180deg, #0b1416 0%, var(--color-ink-950) 100%);
+    radial-gradient(48% 38% at 18% 0%, rgba(226, 250, 150, 0.85), transparent 70%),
+    radial-gradient(52% 42% at 82% 4%, rgba(170, 240, 190, 0.8), transparent 70%),
+    radial-gradient(60% 40% at 50% 62%, rgba(154, 239, 172, 0.22), transparent 70%),
+    var(--color-ink-950);
+}
+:root[data-theme="dark"] .hero-glow {
+  background:
+    radial-gradient(48% 38% at 18% 0%, rgba(160, 200, 60, 0.12), transparent 70%),
+    radial-gradient(52% 42% at 82% 4%, rgba(16, 185, 129, 0.18), transparent 70%),
+    var(--color-ink-950);
 }
 .cta-glow {
+  background:
+    radial-gradient(70% 90% at 50% 120%, rgba(154, 239, 172, 0.75), transparent 70%),
+    radial-gradient(40% 60% at 10% 0%, rgba(226, 250, 150, 0.5), transparent 70%),
+    var(--color-ink-900);
+}
+:root[data-theme="dark"] .cta-glow {
   background:
     radial-gradient(70% 90% at 50% 120%, rgba(16, 185, 129, 0.28), transparent 70%),
     linear-gradient(180deg, var(--color-ink-900), var(--color-ink-950));

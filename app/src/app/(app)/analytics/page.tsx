@@ -28,14 +28,14 @@ function Ring({ pct, center, sub }: { pct: number; center: string; sub: string }
   const p = Math.max(0, Math.min(100, pct));
   const r = 62;
   const c = 2 * Math.PI * r;
-  const color = p >= 100 ? "#e5535f" : p >= 70 ? "#f5a524" : "#10b981";
+  const color = p >= 100 ? "var(--color-loss)" : p >= 70 ? "var(--color-warn)" : "var(--color-emerald-600)";
   return (
     <div className="relative mx-auto h-[170px] w-[170px]">
       <svg viewBox="0 0 160 160" className="h-full w-full -rotate-90">
-        <circle cx="80" cy="80" r={r} fill="none" stroke="#1f2f36" strokeWidth="12" />
-        <circle cx="80" cy="80" r={r} fill="none" stroke="#10b981" strokeOpacity=".15" strokeWidth="12" strokeDasharray={`${c * 0.7} ${c}`} />
-        <circle cx="80" cy="80" r={r} fill="none" stroke="#f5a524" strokeOpacity=".15" strokeWidth="12" strokeDasharray={`${c * 0.3} ${c}`} strokeDashoffset={-c * 0.7} />
-        {p > 0 && <circle cx="80" cy="80" r={r} fill="none" stroke={color} strokeWidth="12" strokeLinecap="round" strokeDasharray={`${(p / 100) * c} ${c}`} className="transition-all duration-500" />}
+        <circle cx="80" cy="80" r={r} fill="none" style={{ stroke: "var(--color-ink-800)" }} strokeWidth="12" />
+        <circle cx="80" cy="80" r={r} fill="none" style={{ stroke: "var(--color-emerald-600)" }} strokeOpacity=".15" strokeWidth="12" strokeDasharray={`${c * 0.7} ${c}`} />
+        <circle cx="80" cy="80" r={r} fill="none" style={{ stroke: "var(--color-warn)" }} strokeOpacity=".15" strokeWidth="12" strokeDasharray={`${c * 0.3} ${c}`} strokeDashoffset={-c * 0.7} />
+        {p > 0 && <circle cx="80" cy="80" r={r} fill="none" style={{ stroke: color }} strokeWidth="12" strokeLinecap="round" strokeDasharray={`${(p / 100) * c} ${c}`} className="transition-all duration-500" />}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <div className="num text-[30px] font-semibold leading-none">{center}</div>
@@ -68,13 +68,13 @@ function EquityCurve({ pnls }: { pnls: bigint[] }) {
   const y = (v: number) => H - 12 - ((v - min) / span) * (H - 24);
   const line = cum.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
   const last = cum[cum.length - 1];
-  const stroke = last >= 0 ? "#34d399" : "#e5535f";
+  const stroke = last >= 0 ? "var(--color-up)" : "var(--color-loss)";
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-[160px] w-full" preserveAspectRatio="none" role="img" aria-label={`Cumulative realized PnL ${last.toFixed(2)} dollars`}>
-      <line x1="0" x2={W} y1={y(0)} y2={y(0)} stroke="#2c3f47" strokeDasharray="4 4" />
-      <path d={`${line}L${x(cum.length - 1)},${y(min)}L${x(0)},${y(min)}Z`} fill={stroke} opacity=".08" />
-      <path d={line} fill="none" stroke={stroke} strokeWidth="2" vectorEffect="non-scaling-stroke" />
-      {cum.map((v, i) => (i ? <circle key={i} cx={x(i)} cy={y(v)} r="3" fill={Number(pnls[i - 1]) >= 0 ? "#34d399" : "#e5535f"} /> : null))}
+      <line x1="0" x2={W} y1={y(0)} y2={y(0)} style={{ stroke: "var(--color-ink-600)" }} strokeDasharray="4 4" />
+      <path d={`${line}L${x(cum.length - 1)},${y(min)}L${x(0)},${y(min)}Z`} style={{ fill: stroke }} opacity=".08" />
+      <path d={line} fill="none" style={{ stroke }} strokeWidth="2" vectorEffect="non-scaling-stroke" />
+      {cum.map((v, i) => (i ? <circle key={i} cx={x(i)} cy={y(v)} r="3" style={{ fill: Number(pnls[i - 1]) >= 0 ? "var(--color-up)" : "var(--color-loss)" }} /> : null))}
     </svg>
   );
 }

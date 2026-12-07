@@ -66,7 +66,7 @@ function PctSlider({ pct, onChange, label }: { pct: number; onChange: (p: number
           value={v}
           onChange={(ev) => onChange(Number(ev.target.value))}
           aria-label={`Size, percent ${label}`}
-          style={{ ["--track" as string]: `linear-gradient(90deg, #22c38e 0 ${v}%, #1f2f36 ${v}% 100%)` }}
+          style={{ ["--track" as string]: `linear-gradient(90deg, var(--color-emerald-600) 0 ${v}%, var(--color-ink-700) ${v}% 100%)` }}
         />
         <span className="num w-10 shrink-0 text-right text-[12px] text-ink-100">{v}%</span>
       </div>
@@ -423,7 +423,7 @@ export function OrderTicket({ market, onPreview }: { market: MarketView; onPrevi
             value={Math.min(marketMax, Math.max(1, levShown))}
             onChange={(ev) => setLev(Number(ev.target.value))}
             aria-label="Leverage"
-            style={{ ["--track" as string]: `linear-gradient(90deg, #10b981 0 ${trackPct}%, #5a2328 ${trackPct}% 100%)` }}
+            style={{ ["--track" as string]: `linear-gradient(90deg, var(--color-emerald-600) 0 ${trackPct}%, color-mix(in srgb, var(--color-loss) 45%, transparent) ${trackPct}% 100%)` }}
           />
           <div className="mt-1 flex justify-between text-[11px] text-ink-400">
             <span>1×</span>
