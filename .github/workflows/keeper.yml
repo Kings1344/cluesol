@@ -1,0 +1,51 @@
+# Cluesol keeper, running on GitHub Actions so devnet prices never go stale.
+#
+# - Posts the live SOL/USD price to SOL-PERP (max age 120s) every ~30s.
+# - Re-posts SOL-DEMO's current price before its 24h limit (never changes it).
+# - Executes stop-loss / take-profit / liquidation triggers.
+#
+# A job may run for at most 6 hours, so each run exits after 5h50m and a new run
+# starts every 4 hours. Overlapping runs are harmless; the newest one cancels the old.
+# Needs one repository secret: KEEPER_KEYPAIR (the JSON array from
+# ~/.config/solana/cluesol-keeper.json). Optional secret: RPC_URL.
+name: keeper
+
+on:
+  schedule:
+    - cron: "7 */4 * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: keeper
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  keeper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --no-frozen-lockfile
+      - name: Write keeper key
+        env:
+          KEEPER_KEYPAIR: ${{ secrets.KEEPER_KEYPAIR }}
+        run: |
+          test -n "$KEEPER_KEYPAIR" || { echo "Add the KEEPER_KEYPAIR repository secret"; exit 1; }
+          umask 077
+          printf '%s' "$KEEPER_KEYPAIR" > "$RUNNER_TEMP/keeper.json"
+      - name: Run keeper
+        env:
+          KEEPER_KEYPAIR: ${{ runner.temp }}/keeper.json
+          RPC_URL: ${{ secrets.RPC_URL || 'https://api.devnet.solana.com' }}
+          KEEPER_INTERVAL_MS: "30000"
+          KEEPER_REFRESH_SECS: "60"
+          KEEPER_MAX_RUNTIME_MS: "21000000"
+        run: pnpm keeper

@@ -16,7 +16,8 @@
     "keeper": "tsx keeper/src/index.ts",
     "dev": "pnpm --filter @cluesol/app dev",
     "build:app": "pnpm --filter @cluesol/app build",
-    "test-usdc": "tsx scripts/test-usdc.ts"
+    "test-usdc": "tsx scripts/test-usdc.ts",
+    "handover-oracle": "tsx scripts/handover-oracle.ts"
   },
   "dependencies": {
     "@cluesol/risk": "workspace:*",

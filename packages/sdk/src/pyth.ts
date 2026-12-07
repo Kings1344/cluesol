@@ -22,8 +22,20 @@ export async function fetchHermesPrice(feedId = PYTH_SOL_USD_FEED_ID, base = PYT
   try {
     return await fetchHermesPriceRaw(feedId, base);
   } catch {
-    return fetchBinancePrice();
+    try {
+      return await fetchBinancePrice();
+    } catch {
+      return fetchCoinbasePrice();
+    }
   }
+}
+
+/** Last-resort live price: Coinbase public spot price, no API key needed. */
+export async function fetchCoinbasePrice(pair = "SOL-USD"): Promise<HermesPrice> {
+  const res = await fetch(`https://api.coinbase.com/v2/prices/${pair}/spot`);
+  if (!res.ok) throw new Error(`Coinbase ${res.status}`);
+  const j = (await res.json()) as any;
+  return { price: BigInt(Math.round(Number(j.data.amount) * 1e6)), conf: 0n, publishTime: Math.floor(Date.now() / 1000) };
 }
 
 const BINANCE = "https://data-api.binance.vision/api/v3";

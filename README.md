@@ -88,6 +88,7 @@ Nothing in the app is mocked. Balances, positions, rules and history are read fr
 - **Two markets.** SOL-PERP takes a keeper-relayed SOL/USD price. SOL-DEMO's price is set by a demo operator so the losing-streak demo can be scripted; the app labels it.
 - **Max market leverage is 10×** (5% maintenance margin).
 - **Stops are keeper-executed triggers** at the onchain price. Gaps and delays can lose more than planned.
+- **The keeper runs on GitHub Actions** ([`.github/workflows/keeper.yml`](.github/workflows/keeper.yml)): it posts the live SOL/USD price to SOL-PERP about every 30 seconds, keeps SOL-DEMO's price from expiring, and executes stops. It signs with a dedicated key that can only post prices; the admin key never leaves the operator's machine. GitHub can start scheduled runs late, so SOL-PERP may briefly show a stale price; SOL-DEMO is the most reliable market for trying Cluesol.
 
 ## Verification status
 

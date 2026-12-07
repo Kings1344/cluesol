@@ -9,8 +9,6 @@ out
 **/id.json
 test-ledger
 .DS_Store
-packages/sdk/src/idl/
-!packages/sdk/src/idl/.gitkeep
 *-keypair.json
 .env.*
 !.env.example
